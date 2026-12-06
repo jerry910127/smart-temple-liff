@@ -235,3 +235,27 @@ def test_logs_mask_line_ids():
     app_module.log_event(f"信徒 [{USER}] 測試")
     assert USER not in app_module.SERVER_LOGS[-1]
     assert USER[-6:] in app_module.SERVER_LOGS[-1]
+
+
+# ---------- 安全性：推播只採信驗證過的身分、管理端點需要密鑰 ----------
+
+def test_push_fortune_ignores_unverified_user_id(book, client):
+    for body in (
+        {"user_id": OTHER, "text": "第五籤"},
+        {"id_token": "forged", "user_id": OTHER, "text": "第五籤"},
+    ):
+        assert client.post("/api/push_fortune", json=body).status_code in (400, 401)
+    assert OTHER not in app_module.PENDING_FORTUNES
+
+
+def test_admin_endpoints_require_token(client, monkeypatch):
+    monkeypatch.setattr(app_module, "ADMIN_LOG_TOKEN", "")
+    assert client.get("/api/diagnostic").status_code == 404
+    assert client.get("/logs").status_code == 404
+    monkeypatch.setattr(app_module, "ADMIN_LOG_TOKEN", "secret-token")
+    monkeypatch.setattr(app_module, "LINE_CHANNEL_ACCESS_TOKEN", "")
+    assert client.get("/api/diagnostic").status_code == 401
+    assert client.get("/api/diagnostic", headers={"X-Admin-Token": "wrong"}).status_code == 401
+    ok = client.get("/api/diagnostic", headers={"X-Admin-Token": "secret-token"})
+    assert ok.status_code == 200 and "recent_logs" in ok.json()
+    assert client.get("/logs", headers={"X-Admin-Token": "secret-token"}).status_code == 200

@@ -164,6 +164,7 @@ def verify_line_id_token(id_token: str) -> str:
     if not LINE_LOGIN_CHANNEL_IDS:
         raise HTTPException(status_code=503, detail="LINE Login channel is not configured")
 
+    rejections = []
     for channel_id in LINE_LOGIN_CHANNEL_IDS:
         payload = urllib.parse.urlencode({
             "id_token": id_token,
@@ -180,6 +181,12 @@ def verify_line_id_token(id_token: str) -> str:
                 verified = json.loads(response.read().decode("utf-8"))
         except urllib.error.HTTPError as error:
             if error.code == 400:
+                # 記下 LINE 的拒絕原因（例如 IdToken expired、Invalid IdToken audience），方便查驗證失敗
+                try:
+                    reason = json.loads(error.read().decode("utf-8")).get("error_description", "")
+                except Exception:
+                    reason = ""
+                rejections.append(f"{channel_id}: {reason or 'rejected'}")
                 continue
             log_event(f"LINE ID token verification failed with HTTP {error.code}")
             raise HTTPException(status_code=502, detail="LINE verification unavailable")
@@ -191,6 +198,8 @@ def verify_line_id_token(id_token: str) -> str:
         if LINE_USER_ID_RE.fullmatch(user_id):
             return user_id
 
+    if rejections:
+        log_event("LINE ID token 驗證未通過：" + "；".join(rejections))
     raise HTTPException(status_code=401, detail="Invalid LINE ID token")
 
 # 智慧宮廟線上服務處 客服專員 System Prompt
@@ -889,20 +898,9 @@ async def api_push_fortune(request: Request, background_tasks: BackgroundTasks):
         raise HTTPException(status_code=400, detail="Invalid JSON")
 
     text = require_text(data.get("text"), "text", MAX_FORTUNE_TEXT_LENGTH)
-    raw_token = data.get("id_token")
-    user_id = None
-    if raw_token:
-        try:
-            user_id = await run_in_threadpool(verify_line_id_token, raw_token)
-        except Exception as err:
-            log_event(f"id_token 驗證未通過 ({err})，檢查備用 user_id")
-    if not user_id:
-        candidate_uid = str(data.get("user_id", "")).strip()
-        if LINE_USER_ID_RE.fullmatch(candidate_uid):
-            user_id = candidate_uid
-            log_event(f"採用前端驗證通過之 user_id: {user_id}")
-    if not user_id:
-        raise HTTPException(status_code=400, detail="Missing valid LINE user credentials")
+    # 只採信 LINE 驗證過的身分；前端送來的 user_id 一律忽略，避免任何人冒名推播。
+    # 驗證失敗時前端會改用開啟 LINE 聊天室的方式送出籤詩。
+    user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
     enforce_rate_limit(f"push:{user_id}", limit=4)
 
     log_event(f"收到抽籤回傳請求: 信徒 [{user_id}]")
@@ -1170,13 +1168,18 @@ def root():
     }
 
 
-@app.get("/logs")
-def view_logs(x_admin_token: str = Header(None)):
-    """即時查看伺服器處理日誌，排查連線狀況"""
+def require_admin(x_admin_token):
+    """管理用端點共用：未設定 ADMIN_LOG_TOKEN 時回 404，密鑰不符回 401。"""
     if not ADMIN_LOG_TOKEN:
         raise HTTPException(status_code=404, detail="Not found")
     if not x_admin_token or not hmac.compare_digest(x_admin_token, ADMIN_LOG_TOKEN):
         raise HTTPException(status_code=401, detail="Unauthorized")
+
+
+@app.get("/logs")
+def view_logs(x_admin_token: str = Header(None)):
+    """即時查看伺服器處理日誌，排查連線狀況"""
+    require_admin(x_admin_token)
     return {
         "total_logs": len(SERVER_LOGS),
         "logs": list(SERVER_LOGS)
@@ -1229,8 +1232,9 @@ async def webhook(request: Request, background_tasks: BackgroundTasks, x_line_si
 
 
 @app.get("/api/diagnostic")
-def api_diagnostic():
-    """診斷端點：即時檢查 LINE Bot 憑證、訊息額度與最近伺服器日誌"""
+def api_diagnostic(x_admin_token: str = Header(None)):
+    """診斷端點：即時檢查 LINE Bot 憑證、訊息額度與最近伺服器日誌（需 X-Admin-Token）"""
+    require_admin(x_admin_token)
     info = {
         "has_channel_secret": bool(LINE_CHANNEL_SECRET),
         "has_access_token": bool(LINE_CHANNEL_ACCESS_TOKEN),

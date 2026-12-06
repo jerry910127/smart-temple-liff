@@ -170,7 +170,7 @@ uvicorn app:app --reload --port 8000
 - `POST /api/me`：驗證 LIFF ID token 後回傳個資同意與解謎狀態（token 放在 body，不放網址）。
 - `POST /api/members/bind`：信眾同意個資告知後綁定 LINE 帳號。
 - `POST /api/lighting`：點燈登記，需已同意告知；回傳登記編號。
-- `GET /logs`：需 `X-Admin-Token`；未設定管理密鑰時回傳 404。
+- `GET /logs`、`GET /api/diagnostic`：需 `X-Admin-Token`；未設定管理密鑰時回傳 404。
 - `GET /`：健康檢查與版本資訊。
 
 依 LINE 官方安全建議，使用者身分由前端傳送原始 `liff.getIDToken()`，後端呼叫 LINE 驗證端點並採用驗證結果中的 `sub`；後端不信任前端自行提供的 user ID。
