@@ -2845,7 +2845,7 @@
         </button>
 
         <!-- 通知鈴鐺 -->
-        <button class="lb-icon-btn" onclick="openLbModal('bellModal')" title="宮廟法會通知">
+        <button class="lb-icon-btn" onclick="openLbModal('calendarModal')" title="活動與法會">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
           </svg>
@@ -2867,7 +2867,7 @@
         <span style="background:#A62824; color:#FFF; font-size:0.62rem; font-weight:800; padding:1px 6px; border-radius:10px; animation:pulseAura 1.5s infinite alternate;">香火鼎盛</span>
         <span id="livePrayerTicker" style="overflow:hidden; text-overflow:ellipsis; color:#5C381E;">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="#A62824" style="vertical-align:-1px; margin-right:2px; display:inline-block;"><path d="M12 2C9 7 4 11 4 16A8 8 0 0 0 20 16C20 11 15 7 12 2Z"/></svg>
-          線上點燈：點燈與捐獻款項 100% 歸宮廟（示範流程）
+          線上點燈登記：只登記、不收款，廟方確認後依指示繳費
         </span>
       </div>
       <span style="color:#A62824; font-weight:bold; cursor:pointer; white-space:nowrap; margin-left:4px;" onclick="openLbModal('lightingModal')">我要點燈 ›</span>
@@ -2908,38 +2908,6 @@
             <path d="M26 62 Q45 74 68 60" stroke="#7A1916" stroke-width="2" stroke-linecap="round"/>
             <circle cx="46" cy="71" r="5" fill="#C68F42" stroke="#FFF" stroke-width="1.5"/>
           </svg>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==============================================
-         4.4 核心整合模組：周邊宮廟探索・即時參拜足跡
-         ============================================== -->
-    <section class="lb-nearby-section" style="padding: 0 5% 10px 5%;">
-      <div style="background: linear-gradient(135deg, #FFFDF9 0%, #FAF4EC 100%); border: 1.5px solid #E8D5C1; border-radius: 14px; padding: 12px 14px; box-shadow: 0 3px 12px rgba(140, 91, 50, 0.08);">
-        
-        <!-- 頂部定位狀態 -->
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <div style="display:flex; align-items:center; gap:6px;">
-            <span style="display:flex; align-items:center; color:#A62824;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-            </span>
-            <div>
-              <strong style="font-size:0.92rem; color:#5C381E;">周邊宮廟探索</strong>
-              <div id="nearbyLocationStatus" style="font-size:0.68rem; color:#8C5B32; display:flex; align-items:center; gap:5px; margin-top:1px;">
-                <span>📍 定位偵測中...</span>
-                <button onclick="triggerGeoLocate(true)" style="background:none; border:none; color:#A62824; font-size:0.68rem; cursor:pointer; padding:0; text-decoration:underline; font-weight:bold;">🔄 重新整理</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 動態周邊中小廟宇卡片網格 (由 JS 依據 GPS 距離即時由近至遠渲染 3 座) -->
-        <div id="nearbyTempleCardsList" style="display:grid; grid-template-columns: repeat(3, 1fr); gap:6px;">
-          <!-- 預設由 JS renderNearbyTemples 動態注入 -->
         </div>
       </div>
     </section>
@@ -2993,26 +2961,6 @@
       </div>
     </div>
 
-    <!-- 6. 底部付費廣告版位 (Ad Banner: Y 83% ~ 92%) -->
-    <div class="lb-ad-banner" onclick="openLbModal('adModal')">
-      <div class="lb-ad-badge">付費廣告</div>
-      <div class="lb-ad-content">
-        <span class="lb-ad-icon" style="display:flex; align-items:center; justify-content:center;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 6 L17 6 L19 18 L5 18 Z"/>
-            <line x1="12" y1="2" x2="12" y2="6"/>
-            <line x1="12" y1="18" x2="12" y2="22"/>
-            <line x1="8" y1="12" x2="16" y2="12"/>
-          </svg>
-        </span>
-        <div class="lb-ad-text">
-          <div class="lb-ad-title">【宮廟慶典贊助】大甲鎮瀾宮 祈安清醮大典</div>
-          <div class="lb-ad-desc">合作宮廟開放線上登記疏文・祈福消災合家平安</div>
-        </div>
-        <span class="lb-ad-action">贊助 &gt;</span>
-      </div>
-    </div>
-
     <!-- 7. 底部導航欄 (五大核心入口：萬春靈籤、祈安點燈、信眾中心、正念冥想、開始遊戲) -->
     <nav class="lb-bottom-dock">
       <!-- 導航 1：線上解籤（萬春靈籤） -->
@@ -3040,7 +2988,7 @@
         <span class="lb-dock-label">祈安點燈</span>
       </button>
 
-      <!-- 導航 3：信眾中心 - 正襟危坐參拜信徒與香火袋 (點選進入可選擇 生肖歲煞 與 白米收驚) -->
+      <!-- 導航 3：信眾中心 -->
       <button class="lb-dock-item" onclick="openLbModal('profileModal')">
         <span class="lb-dock-icon">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -3217,7 +3165,7 @@
         </svg>
       </button>
 
-      <div class="route-nav-title">祈安點燈・文教公益</div>
+      <div class="route-nav-title">祈安點燈</div>
 
       <button class="route-nav-btn" onclick="openHomePage()" title="回首頁">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -3234,14 +3182,8 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="#F7D691"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
           殿前神光・祈安植福
         </div>
-        <div style="font-size:1.15rem; font-weight:bold; letter-spacing:1px; margin-bottom:6px;">信眾祈安點燈與文教公益</div>
-        <div style="font-size:0.8rem; color:#FDF0ED; line-height:1.6;">每逢朔望吉日，高功道長於大殿設壇，備香花百果、伏呈文疏誦經回向；更將十方善信點滴奉獻，轉化為扶助清寒學子與弱勢急難之社會功德。</div>
-        <div style="margin-top:12px; display:flex; gap:8px;">
-          <button onclick="switchLightingTab('room'); openLbModal('lightingModal');" style="background:#FFF; color:#A62824; border:none; padding:7px 14px; border-radius:8px; font-size:0.8rem; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 2px 6px rgba(0,0,0,0.15);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1.5 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2.5-5 4-8z"/><path d="M5 19a7 7 0 0 0 14 0H5z"/></svg>
-            我的虛擬元辰燈房
-          </button>
-        </div>
+        <div style="font-size:1.15rem; font-weight:bold; letter-spacing:1px; margin-bottom:6px;">信眾祈安點燈</div>
+        <div style="font-size:0.8rem; color:#FDF0ED; line-height:1.6;">每逢朔望吉日，高功道長於大殿設壇，備香花百果、伏呈文疏誦經回向。線上只登記、不收款，廟方確認後依指示繳費。</div>
       </div>
     </section>
 
@@ -3306,163 +3248,16 @@
           <button onclick="selectLightType('wenchang', '文昌功名帝君燈', 600); openLbModal('lightingModal');" style="background:#8C5B32; color:#FFF; border:none; padding:5px 12px; border-radius:6px; font-size:0.75rem; font-weight:bold; cursor:pointer;">立即線上安奉文疏 ›</button>
         </div>
       </div>
-      <!-- 祈安科儀子項快捷 -->
-      <div style="margin-top: 14px; margin-bottom: 6px;">
-        <div style="font-size: 0.82rem; font-weight: bold; color: #8C5B32; margin-bottom: 8px; display: flex; align-items: center; gap: 5px;">
-          <span>✨</span> 特色祈安道法科儀
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-          <!-- 淨車消煞 -->
-          <div style="background: #FFFFFF; border: 1px solid #E8D8C8; border-radius: 12px; padding: 10px 4px 8px 4px; text-align: center; cursor: pointer; box-shadow:0 1px 4px rgba(140,91,50,0.04);" onclick="openLbModal('jingcheModal')">
-            <div style="width:30px; height:30px; margin:0 auto 4px auto; display:flex; align-items:center; justify-content:center; color:#5C381E;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 14 L6 8 L18 8 L20 14 L20 19 C20 19.6 19.6 20 19 20 L18 20 C17.4 20 17 19.6 17 19 L17 18 L7 18 L7 19 C7 19.6 6.6 20 6 20 L5 20 C4.4 20 4 19.6 4 19 Z"/>
-                <circle cx="7.5" cy="14.5" r="1.5"/>
-                <circle cx="16.5" cy="14.5" r="1.5"/>
-                <path d="M12 2 Q14 5 12 7" stroke="#A62824" stroke-width="1.5"/>
-                <circle cx="12" cy="7" r="0.8" fill="#A62824"/>
-              </svg>
-            </div>
-            <div style="font-size: 0.76rem; font-weight: bold; color: #5C381E;">淨車消煞</div>
-            <div style="font-size: 0.63rem; color: #7A6F66; transform: scale(0.92);">愛車灑淨護身符</div>
-          </div>
-
-          <!-- 換花拜契 -->
-          <div style="background: #FFFFFF; border: 1px solid #E8D8C8; border-radius: 12px; padding: 10px 4px 8px 4px; text-align: center; cursor: pointer; box-shadow:0 1px 4px rgba(140,91,50,0.04);" onclick="openLbModal('huanhuaModal')">
-            <div style="width:30px; height:30px; margin:0 auto 4px auto; display:flex; align-items:center; justify-content:center; color:#A62824;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="11" r="3" fill="rgba(166,40,36,0.15)"/>
-                <path d="M12 4 C10 6 10 9 12 9 C14 9 14 6 12 4 Z"/>
-                <path d="M19 11 C17 9 14 9 14 11 C14 13 17 13 19 11 Z"/>
-                <path d="M12 18 C14 16 14 13 12 13 C10 13 10 16 12 18 Z"/>
-                <path d="M5 11 C7 13 10 13 10 11 C10 9 7 9 5 11 Z"/>
-                <path d="M9 19 Q12 22 15 19" stroke="#C68F42" stroke-width="1.6"/>
-              </svg>
-            </div>
-            <div style="font-size: 0.76rem; font-weight: bold; color: #A62824;">換花拜契</div>
-            <div style="font-size: 0.63rem; color: #7A6F66; transform: scale(0.92);">求子・神明義子</div>
-          </div>
-
-          <!-- 四季公籤 -->
-          <div style="background: #FFFFFF; border: 1px solid #E8D8C8; border-radius: 12px; padding: 10px 4px 8px 4px; text-align: center; cursor: pointer; box-shadow:0 1px 4px rgba(140,91,50,0.04);" onclick="openLbModal('sijiModal')">
-            <div style="width:30px; height:30px; margin:0 auto 4px auto; display:flex; align-items:center; justify-content:center; color:#8C5B32;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 19 C5 20.1 5.9 21 7 21 H19 C20.1 21 21 20.1 21 19 V6 C21 4.9 20.1 4 19 4 H7 C5.9 4 5 4.9 5 6 Z"/>
-                <path d="M5 6 C5 7.1 5.9 8 7 8 H21"/>
-                <line x1="9" y1="12" x2="17" y2="12" stroke-dasharray="1 2"/>
-                <line x1="9" y1="16" x2="15" y2="16" stroke-dasharray="1 2"/>
-                <circle cx="17" cy="16" r="1.2" fill="#A62824" stroke="none"/>
-              </svg>
-            </div>
-            <div style="font-size: 0.76rem; font-weight: bold; color: #8C5B32;">四季公籤</div>
-            <div style="font-size: 0.63rem; color: #7A6F66; transform: scale(0.92);">士農工商國運</div>
-          </div>
-        </div>
-      </div>
     </section>
 
-    <!-- 區塊二：文教公益 (三大慈悲善行) -->
+    <!-- 區塊二：活動與法會 -->
     <section style="padding: 6px 16px 24px;">
-      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;">
-        <h3 style="font-size:1rem; font-weight:bold; color:#1C1614; margin:0; display:flex; align-items:center; gap:6px;">
-          <span>🤝</span> 文教公益・三大慈善專案
-        </h3>
-        <span style="font-size:0.75rem; color:#0D5426;">扶幼濟弱・廣種福田</span>
-      </div>
-
-      <!-- 公益 1：學子獎助學金 -->
-      <div style="background:#FFF; border:1px solid #E8D8C8; border-radius:12px; padding:14px; margin-bottom:10px; box-shadow:0 2px 6px rgba(0,0,0,0.04);">
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-          <span style="font-size:1.1rem;">🎓</span>
-          <strong style="color:#1C1614; font-size:0.92rem;">學子獎助學金計畫</strong>
-          <span style="background:#EBF5ED; color:#0D5426; font-size:0.7rem; padding:2px 6px; border-radius:4px; font-weight:bold; margin-left:auto;">文教扎根</span>
+      <div style="background:#FFF; border:1px solid #E8D8C8; border-radius:12px; padding:14px; display:flex; align-items:center; justify-content:space-between; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,0.04);" onclick="openLbModal('calendarModal')">
+        <div>
+          <strong style="color:#1C1614; font-size:0.95rem;">📅 活動與法會</strong>
+          <div style="font-size:0.78rem; color:#7A6B63; margin-top:3px;">年度法會與神佛聖誕吉期</div>
         </div>
-        <p style="font-size:0.78rem; color:#666; line-height:1.5; margin:0 0 10px;">扶助清寒家庭勤學學子，頒發助學獎勵金與贈閱文教書籍，陪伴莘莘學子安心求學成才。</p>
-        <div style="display:flex; gap:8px;">
-          <button onclick="demoPaymentNotice('學子獎助學金認捐')" style="flex:1; background:#0D5426; color:#FFF; border:none; padding:7px 0; border-radius:6px; font-size:0.78rem; font-weight:bold; cursor:pointer;">發心助學認捐</button>
-          <button onclick="alert('【學子獎助學金申辦須知】\n凡設籍之清寒學子，憑各級學校前一學期成績單與清寒證明，可於每年春、秋二季向本宮管委會秘書處申請！');" style="background:#FAF5F0; color:#8C5B32; border:1px solid #E8D8C8; padding:7px 12px; border-radius:6px; font-size:0.78rem; cursor:pointer;">申請資格須知</button>
-        </div>
-      </div>
-
-      <!-- 公益 2：宮廟急難救助金 -->
-      <div style="background:#FFF; border:1px solid #E8D8C8; border-radius:12px; padding:14px; margin-bottom:10px; box-shadow:0 2px 6px rgba(0,0,0,0.04);">
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-          <span style="font-size:1.1rem;">❤️</span>
-          <strong style="color:#1C1614; font-size:0.92rem;">宮廟急難救助基金</strong>
-          <span style="background:#FDF2F0; color:#A62824; font-size:0.7rem; padding:2px 6px; border-radius:4px; font-weight:bold; margin-left:auto;">即時救急</span>
-        </div>
-        <p style="font-size:0.78rem; color:#666; line-height:1.5; margin:0 0 10px;">及時慰問援助突遭逢重大意外、失怙傷病或急迫家庭經濟變故之弱勢信眾，協助度過燃眉之急。</p>
-        <div style="display:flex; gap:8px;">
-          <button onclick="demoPaymentNotice('急難救助金認捐')" style="flex:1; background:#A62824; color:#FFF; border:none; padding:7px 0; border-radius:6px; font-size:0.78rem; font-weight:bold; cursor:pointer;">發心急難捐助</button>
-          <button onclick="alert('【急難救助洽詢】\n如有突發醫療或家庭急變需救助者，可請地方里長通報，或撥打宮廟慈善專線由志工社工專人探訪關懷！');" style="background:#FAF5F0; color:#8C5B32; border:1px solid #E8D8C8; padding:7px 12px; border-radius:6px; font-size:0.78rem; cursor:pointer;">救助洽詢方式</button>
-        </div>
-      </div>
-
-      <!-- 公益 3：偏鄉文教義診 -->
-      <div style="background:#FFF; border:1px solid #E8D8C8; border-radius:12px; padding:14px; margin-bottom:10px; box-shadow:0 2px 6px rgba(0,0,0,0.04);">
-        <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-          <span style="font-size:1.1rem;">🩺</span>
-          <strong style="color:#1C1614; font-size:0.92rem;">偏鄉巡迴文教義診</strong>
-          <span style="background:#FFF9EE; color:#8C5B32; font-size:0.7rem; padding:2px 6px; border-radius:4px; font-weight:bold; margin-left:auto;">巡迴偏鄉</span>
-        </div>
-        <p style="font-size:0.78rem; color:#666; line-height:1.5; margin:0 0 10px;">聯合中西醫護志工深入醫療資源不足之偏鄉村落，舉辦免費義診健檢、致贈長輩常備健康物資與營養補品。</p>
-        <div style="display:flex; gap:8px;">
-          <button onclick="demoPaymentNotice('偏鄉文教義診護持')" style="flex:1; background:#8C5B32; color:#FFF; border:none; padding:7px 0; border-radius:6px; font-size:0.78rem; font-weight:bold; cursor:pointer;">支持義診物資</button>
-          <button onclick="alert('【偏鄉義診排程】\n偏鄉巡迴義診車隊定期於每季末啟程前往山區聚落，歡迎醫護專才加入志工服務隊！');" style="background:#FAF5F0; color:#8C5B32; border:1px solid #E8D8C8; padding:7px 12px; border-radius:6px; font-size:0.78rem; cursor:pointer;">志工招募與排程</button>
-        </div>
-      </div>
-      <!-- 文教公益活動與日曆快捷 -->
-      <div style="margin-top: 14px; margin-bottom: 6px;">
-        <div style="font-size: 0.82rem; font-weight: bold; color: #0D5426; margin-bottom: 8px; display: flex; align-items: center; gap: 5px;">
-          <span>🌱</span> 慈善推廣與年度祭典
-        </div>
-        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-          <!-- 普施轉贈 -->
-          <div style="background: #FFFFFF; border: 1px solid #E8D8C8; border-radius: 12px; padding: 10px 4px 8px 4px; text-align: center; cursor: pointer; box-shadow:0 1px 4px rgba(140,91,50,0.04);" onclick="openLbModal('charityModal')">
-            <div style="width:30px; height:30px; margin:0 auto 4px auto; display:flex; align-items:center; justify-content:center; color:#5C381E;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M5 20 Q12 18 19 8" stroke-width="1.6"/>
-                <ellipse cx="18" cy="7" rx="2" ry="3.5" transform="rotate(30 18 7)" fill="rgba(198,143,66,0.2)"/>
-                <ellipse cx="14" cy="11" rx="2" ry="3.5" transform="rotate(30 14 11)" fill="rgba(198,143,66,0.2)"/>
-                <ellipse cx="10" cy="15" rx="2" ry="3.5" transform="rotate(30 10 15)" fill="rgba(198,143,66,0.2)"/>
-                <path d="M19 18 C17.5 16 14.5 17 14.5 19 C14.5 21 17.5 22.5 17.5 22.5 C17.5 22.5 20.5 21 20.5 19 C20.5 17 17.5 16 19 18 Z" fill="#A62824" stroke="none"/>
-              </svg>
-            </div>
-            <div style="font-size: 0.76rem; font-weight: bold; color: #5C381E;">普施轉贈</div>
-            <div style="font-size: 0.63rem; color: #7A6F66; transform: scale(0.92);">愛心白米轉贈社福</div>
-          </div>
-
-          <!-- 天后文教盃比賽 -->
-          <div style="background: #FFFFFF; border: 1px solid #E8D8C8; border-radius: 12px; padding: 10px 4px 8px 4px; text-align: center; cursor: pointer; box-shadow:0 1px 4px rgba(140,91,50,0.04);" onclick="openLbModal('contestModal')">
-            <div style="width:30px; height:30px; margin:0 auto 4px auto; display:flex; align-items:center; justify-content:center; color:#8C5B32;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 2 L22 6 L10 18 L5 19 L6 14 Z"/>
-                <path d="M15 5 L19 9"/>
-                <path d="M5 19 Q3 21 2 22 Q4 21 6 20 Z" fill="#A62824" stroke="none"/>
-                <line x1="12" y1="21" x2="20" y2="21" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-            </div>
-            <div style="font-size: 0.76rem; font-weight: bold; color: #8C5B32;">天后文教盃</div>
-            <div style="font-size: 0.63rem; color: #7A6F66; transform: scale(0.92);">學童書法・繪畫賽</div>
-          </div>
-
-          <!-- 聖誕日曆 -->
-          <div style="background: #FFFFFF; border: 1px solid #E8D8C8; border-radius: 12px; padding: 10px 4px 8px 4px; text-align: center; cursor: pointer; box-shadow:0 1px 4px rgba(140,91,50,0.04);" onclick="openLbModal('calendarModal')">
-            <div style="width:30px; height:30px; margin:0 auto 4px auto; display:flex; align-items:center; justify-content:center; color:#A62824;">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="3" fill="rgba(166,40,36,0.06)"/>
-                <line x1="3" y1="9" x2="21" y2="9"/>
-                <line x1="8" y1="2" x2="8" y2="5" stroke-width="2"/>
-                <line x1="16" y1="2" x2="16" y2="5" stroke-width="2"/>
-                <circle cx="12" cy="15" r="3" fill="#A62824" stroke="none"/>
-                <path d="M12 11.5 L12 18.5" stroke="#FFF" stroke-width="1"/>
-                <path d="M8.5 15 L15.5 15" stroke="#FFF" stroke-width="1"/>
-              </svg>
-            </div>
-            <div style="font-size: 0.76rem; font-weight: bold; color: #A62824;">聖誕日曆</div>
-            <div style="font-size: 0.63rem; color: #7A6F66; transform: scale(0.92);">年度法會聖誕吉期</div>
-          </div>
-        </div>
+        <span style="color:#A62824; font-weight:bold; font-size:0.85rem;">查看 ›</span>
       </div>
     </section>
   </div>
@@ -3684,39 +3479,6 @@
     </div>
   </div>
 
-  <!-- 3. 通知鈴鐺 Modal -->
-  <div class="lb-modal-overlay" id="bellModal" onclick="closeLbModal('bellModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-          宮廟香訊動態
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('bellModal')">✕</button>
-      </div>
-      <div style="font-size:0.86rem; line-height:1.7; color:#444;">
-        <div style="border-bottom:1px solid #EEE; padding:10px 0;">
-          <strong style="color:#06C755;">【甲辰年祈安禮斗大法會】</strong><br>
-          秋季祈安禮斗法會開放線上填寫文疏，元辰光彩、平安順遂。
-        </div>
-        <div style="border-bottom:1px solid #EEE; padding:10px 0;">
-          <strong style="color:#1890FF;">【藍興之謎・尋找遺失的寶物】</strong><br>
-          從萬春宮出發，沿著一封未署名的信走進舊城。在下一段線索出現之前，誰也不知道故事將把你帶往哪裡。
-        </div>
-        <div style="padding:10px 0;">
-          <strong style="color:#D48806;">【宮廟參拜資訊】</strong><br>
-          • 廟址：台中市中區成功路212號<br>
-          • 開放時間、服務電話與捐獻方式，請以廟方官方公告為準。本 App 為提案原型，不代收任何款項。
-        </div>
-      </div>
-      <button class="lb-primary-btn" onclick="closeLbModal('bellModal')">關閉通知</button>
-    </div>
-  </div>
-
   <!-- 4. 設定齒輪 Modal -->
   <div class="lb-modal-overlay" id="settingsModal" onclick="closeLbModal('settingsModal')">
     <div class="lb-sheet" onclick="event.stopPropagation()">
@@ -3764,16 +3526,6 @@
           宮廟祈安點燈與文疏登記
         </div>
         <button class="lb-sheet-close" onclick="closeLbModal('lightingModal')">✕</button>
-      </div>
-
-      <!-- 頁籤切換：1. 線上安奉文疏 / 2. 我的虛擬點燈房 -->
-      <div style="display:flex; background:#FAF5F0; border-radius:10px; padding:3px; margin-bottom:12px; border:1px solid #E8D8C8;">
-        <button id="tabLightRegisterBtn" style="flex:1; padding:7px 0; font-size:0.82rem; font-weight:bold; border-radius:8px; border:none; background:#FFF; color:#A62824; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="switchLightingTab('register')">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>線上填寫疏文
-        </button>
-        <button id="tabLightRoomBtn" style="flex:1; padding:7px 0; font-size:0.82rem; font-weight:bold; border-radius:8px; border:none; background:transparent; color:#8C5B32; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="switchLightingTab('room')">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1.5 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2.5-5 4-8z"/><path d="M5 19a7 7 0 0 0 14 0H5z"/></svg>虛擬元辰燈房
-        </button>
       </div>
 
       <!-- 分頁 A：填寫疏文與選擇燈種 -->
@@ -3844,275 +3596,12 @@
             </div>
           </div>
 
-          <!-- 生肖五大凶星聯動提點 -->
-          <div style="background:#FDF2F0; border:1px solid #F3C5C2; border-radius:8px; padding:8px 10px; font-size:0.78rem; display:flex; justify-content:space-between; align-items:center; cursor:pointer;" onclick="closeLbModal('lightingModal'); openLbModal('zodiacModal');">
-            <span style="display:inline-flex; align-items:center; gap:4px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="12 2 15 8 21 9 17 14 18 20 12 17 6 20 7 14 3 9 9 8 12 2"/></svg>
-              <strong>今年是否有沖犯星煞？</strong>點擊立即排盤
-            </span>
-            <span style="color:#A62824; font-weight:bold;">測算 ›</span>
-          </div>
         </div>
 
         <button id="lightSubmitBtn" class="lb-primary-btn" style="background:#A62824;" onclick="submitLightingOrder()">送出點燈登記</button>
         <div style="font-size:0.72rem; color:#8C5B32; text-align:center; margin-top:6px;">只登記、不收款；廟方確認後，依廟方指示完成繳費。</div>
       </div>
 
-      <!-- 分頁 B：虛擬元辰點燈房 (Virtual Light Room) -->
-      <div id="lightingTabRoom" style="display:none; text-align:center;">
-        <div style="background: radial-gradient(circle, #3D1014 0%, #170507 100%); border-radius:14px; padding:20px 12px; color:#FFF; margin-bottom:12px; position:relative; overflow:hidden; border:1.5px solid #C68F42;">
-          <div style="font-size:0.75rem; color:#E8B878; letter-spacing:2px; margin-bottom:4px;">台中藍興媽祖 宮廟</div>
-          <div style="font-size:1.15rem; font-weight:bold; color:#FFD591; margin-bottom:12px;">殿前專屬虛擬燈座</div>
-          
-          <!-- 3D 擬真發光蓮花燈與光芒動畫 -->
-          <div style="position:relative; width:100px; height:100px; margin:0 auto 10px auto;">
-            <div id="virtualLightAura" style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:90px; height:90px; border-radius:50%; background:radial-gradient(circle, rgba(255,215,0,0.6) 0%, rgba(255,77,79,0) 70%); animation:pulseAura 2s infinite alternate;"></div>
-            <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; position:relative; z-index:2;" id="virtualLightFlame">
-              <svg width="72" height="72" viewBox="0 0 24 24" fill="none">
-                <path d="M4 18 C4 18 7 21 12 21 C17 21 20 18 20 18 L19 22 L5 22 Z" fill="#C68F42"/>
-                <path d="M4 17 C6 13 8 12 12 14 C16 12 18 13 20 17 C16 18 8 18 4 17 Z" fill="#FA8C16"/>
-                <path d="M6 15 C8 11 10 10 12 12 C14 10 16 11 18 15 C14 16 10 16 6 15 Z" fill="#FFA940"/>
-                <path d="M12 2 C10.5 5 8 7 8 10.5 C8 12.8 9.8 14 12 14 C14.2 14 16 12.8 16 10.5 C16 7 13.5 5 12 2 Z" fill="#FF4D4F"/>
-                <circle cx="12" cy="10" r="2.5" fill="#FFE58F"/>
-              </svg>
-            </div>
-          </div>
-
-          <div style="font-size:1rem; font-weight:bold; color:#FFF;" id="roomDonorName">王信士 之元辰燈</div>
-          <div style="font-size:0.78rem; color:#FFCCC7; margin-top:3px;" id="roomLightType">天上聖母光明燈・常年供奉</div>
-          <div style="font-size:0.72rem; color:#D9D9D9; margin-top:6px; background:rgba(255,255,255,0.1); display:inline-block; padding:2px 10px; border-radius:12px;" id="roomWishText">
-            願望：「闔家身體安康，萬事逢春吉祥」
-          </div>
-          
-          <div style="margin-top:14px; display:flex; justify-content:center; gap:16px; font-size:0.78rem; color:#E8B878;">
-            <div>已點亮：<strong id="roomLightDays" style="color:#FFF;">1</strong> 天</div>
-            <div>積累功德值：<strong id="roomMeritCount" style="color:#FFF;">88</strong> 點</div>
-          </div>
-
-          <!-- 7日連續添油進度條 (Streak Mechanism) -->
-          <div style="background:rgba(0,0,0,0.3); border-radius:8px; padding:8px 10px; margin-top:10px; text-align:left;">
-            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#FFD591; margin-bottom:4px;">
-              <span style="display:inline-flex; align-items:center; gap:3px;">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="#FFD591"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                連續添油進度：<strong id="streakDayCount">3</strong>/7 天
-              </span>
-              <span style="color:#FFF;">解鎖開基媽祖七星護體</span>
-            </div>
-            <div style="width:100%; height:6px; background:rgba(255,255,255,0.2); border-radius:3px; overflow:hidden;">
-              <div id="streakBar" style="width:42%; height:100%; background:linear-gradient(90deg, #FAAD14 0%, #52C41A 100%); transition:width 0.3s;"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 每日供奉互動按鈕群 -->
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="display:flex; gap:8px;">
-            <button class="lb-primary-btn" style="flex:1; background:#D48806; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="addLightOil()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-              免費每日添油 (+5功德)
-            </button>
-            <button class="lb-primary-btn" style="flex:1; background:linear-gradient(135deg, #722ED1 0%, #B37FEB 100%); display:flex; align-items:center; justify-content:center; gap:5px;" onclick="buyGlazeOil()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="#FFE58F"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-              升級七寶琉璃油（示範）
-            </button>
-          </div>
-          <button class="lb-primary-btn" style="background:#444; padding:8px 0; font-size:0.8rem; display:flex; align-items:center; justify-content:center; gap:4px;" onclick="switchLightingTab('register')">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            為親友加安其他燈座
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 6. 實境解謎走讀 Modal -->
-  <div class="lb-modal-overlay" id="footprintModal" onclick="closeLbModal('footprintModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <ellipse cx="12" cy="14" rx="5" ry="7" fill="rgba(166,40,36,0.1)"/>
-            <circle cx="9" cy="6" r="1.5" fill="#A62824"/>
-            <circle cx="12" cy="4.5" r="1.5" fill="#A62824"/>
-            <circle cx="15" cy="6" r="1.5" fill="#A62824"/>
-          </svg>
-          藍興之謎・實境尋寶走讀
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('footprintModal')">✕</button>
-      </div>
-      <div style="font-size:0.86rem; line-height:1.7; color:#444;">
-        <p>萬春宮大墩古蹟巡禮解謎進度：</p>
-        <div style="background:#FAF5F0; border:1px solid #E8D8C8; padding:12px; border-radius:10px; margin:10px 0; display:flex; align-items:center; justify-content:space-around;">
-          <div style="text-align:center;">
-            <div style="width:36px; height:36px; border-radius:50%; background:#FDF2F0; border:1px solid #F3C5C2; display:flex; align-items:center; justify-content:center; margin:0 auto 4px auto; color:#A62824;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8 L20 8"/><path d="M2 11 L22 11"/><line x1="7" y1="8" x2="7" y2="22"/><line x1="17" y1="8" x2="17" y2="22"/><line x1="10" y1="14" x2="14" y2="14"/></svg>
-            </div>
-            <strong>天后閣牌樓</strong><br><span style="color:#A62824; font-size:0.72rem; font-weight:bold;">已解鎖第一關</span>
-          </div>
-          <div style="text-align:center;">
-            <div style="width:36px; height:36px; border-radius:50%; background:#FFF; border:1px dashed #DDD; display:flex; align-items:center; justify-content:center; margin:0 auto 4px auto; color:#999;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17 L5 7 L12 11 L19 7 L21 17 Z"/><circle cx="12" cy="5" r="1.5"/><line x1="6" y1="20" x2="18" y2="20"/></svg>
-            </div>
-            <strong>聖母大殿</strong><br><span style="color:#999; font-size:0.72rem;">待解密</span>
-          </div>
-          <div style="text-align:center;">
-            <div style="width:36px; height:36px; border-radius:50%; background:#FFF; border:1px dashed #DDD; display:flex; align-items:center; justify-content:center; margin:0 auto 4px auto; color:#999;">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 8 C8 4.5 9.8 3 12 3 C14.2 3 16 4.5 16 8 L18 16 L6 16 Z"/><path d="M5 16 L19 16 C19.5 16 20 16.5 19.8 17 L19 19 L5 19 L4.2 17 C4 16.5 4.5 16 5 16 Z"/><line x1="12" y1="19" x2="12" y2="21"/></svg>
-            </div>
-            <strong>青草老街</strong><br><span style="color:#999; font-size:0.72rem;">待解密</span>
-          </div>
-        </div>
-        <p style="font-size:0.8rem; color:#777;">親臨萬春宮與大墩舊城現場，解鎖 6 大關卡實境謎題！</p>
-      </div>
-      <button class="lb-primary-btn" onclick="closeLbModal('footprintModal'); openRouteDetailPage('wanchun');">進入實境解謎走讀</button>
-    </div>
-  </div>
-
-  <!-- 7. 節慶專區 Modal (宮廟行事科儀) -->
-  <div class="lb-modal-overlay" id="festivalModal" onclick="closeLbModal('festivalModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
-            <line x1="4" y1="22" x2="4" y2="15"/>
-          </svg>
-          宮廟年度重大法會行事
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('festivalModal')">✕</button>
-      </div>
-      <div style="font-size:0.86rem; line-height:1.7; color:#444;">
-        <div style="padding:8px 0; border-bottom:1px solid #ECE7E1;">
-          <strong style="color:#A62824;">〔農曆正月初一至初五〕</strong><br>
-          <span style="color:#A62824;">新春開正祈福・安奉太歲斗燈</span> — 迎春接福、消災植福。
-        </div>
-        <div style="padding:8px 0; border-bottom:1px solid #ECE7E1;">
-          <strong style="color:#A62824;">〔農曆三月廿三日〕</strong><br>
-          <span style="color:#A62824;">天上聖母開基三媽聖誕千秋</span> — 祝壽大典、市區出巡安座。
-        </div>
-        <div style="padding:8px 0; border-bottom:1px solid #ECE7E1;">
-          <strong style="color:#8C5B32;">〔農曆九月初九日〕</strong><br>
-          <span style="color:#8C5B32;">天上聖母羽化昇天成道秋祭</span> — 禮斗祈安消災三朝清醮。
-        </div>
-        <div style="padding:8px 0;">
-          <strong style="color:#8C5B32;">〔宮廟常設科儀〕</strong><br>
-          <span style="color:#8C5B32;">白米收驚安魂・開運制煞</span> — 傳承百年古法，解心神不寧。
-        </div>
-      </div>
-      <button class="lb-primary-btn" onclick="closeLbModal('festivalModal')">我知道了</button>
-    </div>
-  </div>
-
-  <!-- 7.12 宮廟特色：秋祭普施愛心轉贈與贊普認捐 Modal (Charity Modal) -->
-  <div class="lb-modal-overlay" id="charityModal" onclick="closeLbModal('charityModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()" style="max-height:88vh; overflow-y:auto;">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C5B32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 22 C10 20 12 10 12 2"/>
-            <path d="M12 2 C12 10 14 20 22 22"/>
-            <circle cx="8" cy="8" r="1.5" fill="#C68F42"/>
-            <circle cx="16" cy="8" r="1.5" fill="#C68F42"/>
-            <circle cx="7" cy="13" r="1.5" fill="#C68F42"/>
-            <circle cx="17" cy="13" r="1.5" fill="#C68F42"/>
-          </svg>
-          普施法會・愛心物資轉贈認捐
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('charityModal')">✕</button>
-      </div>
-      <div style="font-size:0.86rem; line-height:1.6; color:#444;">
-        <p style="margin-bottom:8px;">宮廟秉持<strong>「食物不浪費，愛心大家做」</strong>慈善宗旨，每年農曆七月中元普度與九月初九天上聖母飛昇秋祭清醮，信眾敬獻之贊普白米與民生物資，法會圓滿後全數轉贈台中在地孤兒院、安養機構與弱勢家庭。</p>
-        
-        <div style="background:#FAF5F0; border:1px solid #E8D8C8; border-radius:12px; padding:12px; margin-bottom:12px;">
-          <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-            <label style="font-size:0.8rem; color:#555; font-weight:bold;">認捐善信：</label>
-            <input type="text" id="charityDonor" placeholder="善信大名" value="林善心" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-          </div>
-          <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-            <label style="font-size:0.8rem; color:#555; font-weight:bold;">認捐項目：</label>
-            <select id="charityItem" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem; background:#FFF;">
-              <option value="rice300">愛心平安白米 1 包 ($300)</option>
-              <option value="rice600">愛心平安白米 2 包 ($600)</option>
-              <option value="box1200" selected>宮廟贊普功德普施箱 ($1,200)</option>
-              <option value="free">隨喜愛心功德金 ($500)</option>
-            </select>
-          </div>
-          <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center;">
-            <label style="font-size:0.8rem; color:#555; font-weight:bold;">受贈對象：</label>
-            <select id="charityOrg" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem; background:#FFF;">
-              <option value="auto">由宮廟管委會統籌分配弱勢機構</option>
-              <option value="elder">獨居長者與安養關懷中心</option>
-              <option value="child">育幼院與弱勢兒少基金會</option>
-            </select>
-          </div>
-        </div>
-
-        <div style="background:#FFFDF9; border:1px dashed #C68F42; padding:10px; border-radius:8px; font-size:0.78rem; color:#8C5B32; margin-bottom:12px;">
-          ℹ️ <strong>示範流程：</strong>尚未串接 LINE Pay 與徵信系統，不會實際付款、代收款項或寄發收據。
-        </div>
-
-        <button class="lb-primary-btn" style="background:#A62824;" onclick="submitCharityDonation()">
-          示範：愛心認捐流程（未串接金流）
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7.13 宮廟特色：天后文教盃學童書法與繪畫比賽專區 Modal (Contest Modal) -->
-  <div class="lb-modal-overlay" id="contestModal" onclick="closeLbModal('contestModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()" style="max-height:88vh; overflow-y:auto;">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C5B32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 2 L22 6 L12 16 L7 17 L8 12 Z"/>
-            <path d="M7 17 C5 19 4 21 4 22 C5 22 7 21 9 19 Z" fill="#A62824"/>
-          </svg>
-          天后文教盃・學童書法與繪畫比賽
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('contestModal')">✕</button>
-      </div>
-      <div style="font-size:0.86rem; line-height:1.6; color:#444;">
-        <p style="margin-bottom:8px;">宮廟長年深耕中台灣文教，每年國曆 7 月舉辦<strong>「天后文教盃學童書法暨繪畫比賽」</strong>，弘揚中華文字書道與媽祖慈悲文化，歷年吸引數千名中小學生熱烈角逐！</p>
-        
-        <!-- 比賽資訊與線上報名 -->
-        <div style="background:#FAF5F0; border:1px solid #E8D8C8; border-radius:12px; padding:12px; margin-bottom:12px;">
-          <div style="font-weight:bold; color:#8C5B32; margin-bottom:6px; font-size:0.88rem;">第 28 屆天后文教盃競賽簡章重點</div>
-          <ul style="padding-left:18px; margin:4px 0; font-size:0.8rem; color:#444; line-height:1.7;">
-            <li><strong>比賽組別：</strong>國小低年級、中年級、高年級組、國中組</li>
-            <li><strong>書法主題：</strong>媽祖慈悲對聯、唐宋勸善詩詞現場揮毫</li>
-            <li><strong>繪畫主題：</strong>宮廟古蹟之美、媽祖巡香與廟會風華</li>
-            <li><strong>獎勵辦法：</strong>第一名頒發台中市長獎狀與獎學金 $5,000</li>
-          </ul>
-        </div>
-
-        <!-- 快速報名表單 -->
-        <div style="background:#FFF; border:1px solid #ECE7E1; border-radius:10px; padding:12px; margin-bottom:12px;">
-          <div style="font-weight:bold; color:#333; font-size:0.82rem; margin-bottom:8px;">選手線上快速登記預約</div>
-          <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-            <label style="font-size:0.8rem; color:#555;">學生姓名：</label>
-            <input type="text" id="contestStudent" placeholder="例：林小銘" value="林小銘" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-          </div>
-          <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-            <label style="font-size:0.8rem; color:#555;">就讀學校：</label>
-            <input type="text" id="contestSchool" placeholder="例：台中市大同國小 四年級" value="台中市忠孝國小五年級" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-          </div>
-          <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center;">
-            <label style="font-size:0.8rem; color:#555;">參賽類別：</label>
-            <select id="contestCategory" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem; background:#FFF;">
-              <option value="calligraphy">傳統毛筆書法組</option>
-              <option value="painting">媽祖文化繪畫組</option>
-            </select>
-          </div>
-        </div>
-
-        <button class="lb-primary-btn" style="background:#8C5B32;" onclick="submitContestRegistration()">
-          提交天后文教盃參賽登記・領取准考報名序號
-        </button>
-      </div>
     </div>
   </div>
 
@@ -4129,20 +3618,19 @@
             <line x1="3" y1="10" x2="21" y2="10"/>
             <circle cx="12" cy="16" r="2" fill="#A62824"/>
           </svg>
-          宮廟・神佛聖誕祭典日曆
+          活動與法會
         </div>
         <button class="lb-sheet-close" onclick="closeLbModal('calendarModal')">✕</button>
       </div>
       <div style="font-size:0.86rem; line-height:1.6; color:#444;">
-        <p style="margin-bottom:8px;">宮廟歲次神佛千秋聖誕吉期（可一鍵預約 LINE 祝壽提醒通知）：</p>
+        <p style="margin-bottom:8px;">年度法會與神佛聖誕吉期（實際日期與時間以廟方公告為準）：</p>
         
         <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
           <div style="background:#FAF5F0; border:1px solid #E8D8C8; padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
             <div>
               <strong style="color:#8C5B32;">正月初一至初五</strong>
-              <div style="font-size:0.8rem; color:#666;">新春開正、接財神、初四抽公籤</div>
+              <div style="font-size:0.8rem; color:#666;">新春開正、接財神</div>
             </div>
-            <button style="background:#8C5B32; color:#FFF; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;" onclick="alert('🔔 已為您設定正月初一開正祝壽推播提醒！')">設提醒</button>
           </div>
 
           <div style="background:#FAF5F0; border:1px solid #E8D8C8; padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
@@ -4150,7 +3638,6 @@
               <strong style="color:#8C5B32;">正月十三 / 十五</strong>
               <div style="font-size:0.8rem; color:#666;">關聖帝君飛昇 / 上元天官大帝聖誕（天官賜福）</div>
             </div>
-            <button style="background:#8C5B32; color:#FFF; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;" onclick="alert('🔔 已為您設定上元天官大帝聖誕提醒！')">設提醒</button>
           </div>
 
           <div style="background:#FAF5F0; border:1px solid #E8D8C8; padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
@@ -4158,7 +3645,6 @@
               <strong style="color:#8C5B32;">二月初二 / 初三 / 十九</strong>
               <div style="font-size:0.8rem; color:#666;">福德正神土地公 / 文昌帝君 / 觀音佛祖佛誕</div>
             </div>
-            <button style="background:#8C5B32; color:#FFF; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;" onclick="alert('🔔 已為您設定文昌帝君考季祈福提醒！')">設提醒</button>
           </div>
 
           <div style="background:#FDF2F0; border:1.5px solid #F3C5C2; padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
@@ -4166,7 +3652,6 @@
               <strong style="color:#A62824;">三月廿三（年度最盛大）</strong>
               <div style="font-size:0.8rem; color:#666;">天上聖母開基正身三媽聖誕千秋</div>
             </div>
-            <button style="background:#A62824; color:#FFF; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;" onclick="alert('🔔 已設定湄洲媽祖聖誕年度大典推播通知！')">設提醒</button>
           </div>
 
           <div style="background:#FAF5F0; border:1px solid #E8D8C8; padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
@@ -4174,7 +3659,6 @@
               <strong style="color:#8C5B32;">七月十五 / 八月十五</strong>
               <div style="font-size:0.8rem; color:#666;">中元普度超拔法會 / 中秋福德正神千秋</div>
             </div>
-            <button style="background:#8C5B32; color:#FFF; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;" onclick="alert('🔔 已設定中元普度與中秋祈福提醒！')">設提醒</button>
           </div>
 
           <div style="background:#FAF5F0; border:1px solid #E8D8C8; padding:10px 12px; border-radius:10px; display:flex; justify-content:space-between; align-items:center;">
@@ -4182,11 +3666,10 @@
               <strong style="color:#8C5B32;">九月初九</strong>
               <div style="font-size:0.8rem; color:#666;">天上聖母飛昇成道紀念秋祭清醮</div>
             </div>
-            <button style="background:#8C5B32; color:#FFF; border:none; padding:4px 8px; border-radius:6px; font-size:0.72rem; cursor:pointer;" onclick="alert('🔔 已設定媽祖成道秋祭大典提醒！')">設提醒</button>
           </div>
         </div>
 
-        <button class="lb-primary-btn" onclick="closeLbModal('calendarModal')">關閉行事曆</button>
+        <button class="lb-primary-btn" onclick="closeLbModal('calendarModal')">關閉</button>
       </div>
     </div>
   </div>
@@ -4314,459 +3797,6 @@
     </div>
   </div>
 
-  <!-- 7.2 宮廟特色：生肖五大凶星 AI 祭解排盤 Modal (Zodiac Evil Star Modal) -->
-  <div class="lb-modal-overlay" id="zodiacModal" onclick="closeLbModal('zodiacModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()" style="max-height:88vh; overflow-y:auto;">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <polygon points="12 2 15 8 21 9 17 14 18 20 12 17 6 20 7 14 3 9 9 8 12 2" fill="rgba(166,40,36,0.15)"/>
-            <circle cx="12" cy="12" r="3" fill="#C68F42"/>
-          </svg>
-          生肖五大凶星・AI 祭解排盤
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('zodiacModal')">✕</button>
-      </div>
-      <div style="font-size:0.86rem; line-height:1.6; color:#444;">
-        <p style="margin-bottom:8px;">正統道法科儀傳承：測算本命值年生肖與<strong>五鬼、天狗、白虎、刑剋、空亡</strong>之沖犯，由開基湄洲三媽賜福化解。</p>
-        
-        <!-- 生肖選擇表單 -->
-        <div style="background:#FAF5F0; border:1px solid #E8D8C8; border-radius:12px; padding:12px; margin-bottom:12px;">
-          <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
-            <label style="font-weight:bold; color:#8C5B32; font-size:0.85rem; width:70px;">信士生肖：</label>
-            <select id="zodiacSelect" onchange="calcZodiacStar()" style="flex:1; padding:7px 10px; border:1.5px solid #D9D9D9; border-radius:8px; font-size:0.88rem; background:#FFF;">
-              <option value="rat">生肖 鼠 (子)</option>
-              <option value="ox">生肖 牛 (丑)</option>
-              <option value="tiger">生肖 虎 (寅)</option>
-              <option value="rabbit">生肖 兔 (卯)</option>
-              <option value="dragon" selected>生肖 龍 (辰) - 本命年</option>
-              <option value="snake">生肖 蛇 (巳)</option>
-              <option value="horse">生肖 馬 (午)</option>
-              <option value="goat">生肖 羊 (未)</option>
-              <option value="monkey">生肖 猴 (申)</option>
-              <option value="rooster">生肖 雞 (酉)</option>
-              <option value="dog">生肖 狗 (戌) - 正沖</option>
-              <option value="pig">生肖 豬 (亥)</option>
-            </select>
-          </div>
-          <div style="display:flex; gap:10px; align-items:center;">
-            <label style="font-weight:bold; color:#8C5B32; font-size:0.85rem; width:70px;">求問事宜：</label>
-            <select id="zodiacConcern" onchange="calcZodiacStar()" style="flex:1; padding:7px 10px; border:1.5px solid #D9D9D9; border-radius:8px; font-size:0.88rem; background:#FFF;">
-              <option value="all">闔家平安 / 年度總運</option>
-              <option value="career">事業前程 / 防小人暗害</option>
-              <option value="health">身體健康 / 化血光之災</option>
-              <option value="money">財富投資 / 防破耗空亡</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- AI 即時排盤結果卡片 -->
-        <div id="zodiacResultCard" style="background:#FFF; border:1.5px solid #F3C5C2; border-radius:12px; padding:12px; box-shadow:0 4px 12px rgba(166,40,36,0.06);">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #FAF5F0; padding-bottom:8px; margin-bottom:8px;">
-            <div style="font-size:0.95rem; font-weight:bold; color:#A62824;" id="zodiacResultName">
-              【生肖 龍】本命歲煞排盤
-            </div>
-            <span style="font-size:0.75rem; background:#FDF2F0; color:#A62824; padding:2px 8px; border-radius:10px; font-weight:bold; border:1px solid #F3C5C2;" id="zodiacResultBadge">
-              值年坐太歲・劍鋒凶星
-            </span>
-          </div>
-
-          <!-- 凶星與吉凶開示 -->
-          <div style="font-size:0.82rem; line-height:1.6; color:#555;" id="zodiacResultDetail">
-            <p style="margin:4px 0;"><strong>⚠️ 沖犯星煞：</strong>本命坐太歲，並逢「劍鋒、伏屍」星臨宮。</p>
-            <p style="margin:4px 0;"><strong>⚡ 潛在影響：</strong>情緒易起伏、勞心傷神，防刀剪金屬損傷與口舌紛擾。</p>
-            <p style="margin:4px 0; color:#8C5B32;"><strong>✨ 開基湄洲三媽開示：</strong>「遇變思靜，以退為進，凡事三思而後行，心存善念自有吉神暗中護庇。」</p>
-            <div style="background:#FFF9EE; border-left:3px solid #C68F42; padding:6px 10px; border-radius:4px; margin-top:6px; font-size:0.78rem;">
-              <strong>建議宮廟科儀：</strong>安奉值年太歲星君斗燈、行「祭劍鋒解厄科儀」，佩戴開基三媽香火袋。
-            </div>
-          </div>
-        </div>
-
-        <!-- 登記文疏與祭解按鈕 -->
-        <div style="display:flex; gap:10px; margin-top:14px;">
-          <button class="lb-primary-btn" style="flex:1; background:#A62824;" onclick="handleZodiacRegister()">
-            線上登記宮廟祭解疏文
-          </button>
-          <button class="lb-primary-btn" style="flex:1; background:#8C5B32;" onclick="closeLbModal('zodiacModal'); openDivinationFlow();">
-            抽湄洲媽靈籤請示
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7.5 付費廣告詳細 Modal -->
-  <div class="lb-modal-overlay" id="adModal" onclick="closeLbModal('adModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M7 6 L17 6 L19 18 L5 18 Z"/>
-            <line x1="12" y1="2" x2="12" y2="6"/>
-            <line x1="12" y1="18" x2="12" y2="22"/>
-            <line x1="8" y1="12" x2="16" y2="12"/>
-          </svg>
-          宮廟年度盛典贊助
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('adModal')">✕</button>
-      </div>
-      <div style="font-size:0.88rem; line-height:1.7; color:#444;">
-        <p><strong>【大甲鎮瀾宮 重建祈安清醮大典】</strong></p>
-        <div style="background:#FFF9F0; border:1px solid #FFE2C2; padding:12px; border-radius:10px; margin:10px 0;">
-          <strong>線上敬備消災疏文・合家平安</strong><br>
-          傳承百年香火盛典，信士免親赴現場，亦可於線上填寫祈福疏文，由執事代行稟告大甲媽祖。<br>
-          <span style="color:#A83800; font-size:0.78rem;">★ 凡登記即獲大甲媽過爐平安香火袋宅配送達</span>
-        </div>
-      </div>
-      <button class="lb-primary-btn" onclick="demoPaymentNotice('宮廟慶典贊助'); closeLbModal('adModal');">
-        誠心參與祈福贊助
-      </button>
-    </div>
-  </div>
-
-  <!-- 7.8 宮廟特色：白米收驚安魂互動小工具 (White Rice Exorcism Modal) -->
-  <div class="lb-modal-overlay" id="shoujingModal" onclick="closeLbModal('shoujingModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()" style="max-height:88vh; overflow-y:auto;">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <img src="assets/icons/米.png" alt="白米收驚" style="width: 20px; height: 20px; object-fit: contain;">
-          宮廟正統・白米收驚科儀
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('shoujingModal')">✕</button>
-      </div>
-
-      <div style="font-size:0.86rem; line-height:1.6; color:#444;">
-        <p style="margin-bottom:8px;">依循清代閩南宮廟古法：取淨碗盛滿白米、以信士隨身衣物封盤，由道長焚香叩請<strong>開基湄洲正身三媽</strong>下降，收攝驚魂、解化煞氣、安鎮三魂七魄。</p>
-
-        <!-- 步驟一：選擇收驚對象與受驚因緣 -->
-        <div id="shoujingStep1">
-          <div style="background:#FAF5F0; border:1px solid #E8D8C8; border-radius:10px; padding:12px; margin-bottom:12px;">
-            <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-              <label style="font-size:0.8rem; color:#555; font-weight:bold;">受驚善信：</label>
-              <input type="text" id="shoujingName" placeholder="信士姓名" value="陳信士" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-            </div>
-            <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-              <label style="font-size:0.8rem; color:#555; font-weight:bold;">驚擾因由：</label>
-              <select id="shoujingReason" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem; background:#FFF;">
-                <option value="nightmare">夜夢不寧 / 噩夢心悸驚醒</option>
-                <option value="accident">車行受驚 / 行經險晦路段</option>
-                <option value="stress">心神恍惚 / 工作學業壓力窒息</option>
-                <option value="child">幼童夜啼 / 啼哭無常驚煞</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- 互動安魂盤舞台 (溫潤宣紙白底典雅風格) -->
-          <div style="background: linear-gradient(135deg, #FFFFFF 0%, #FAF6F0 100%); border-radius:14px; padding:22px 12px; text-align:center; color:#231C18; margin-bottom:12px; position:relative; overflow:hidden; border:1.5px solid #E8D5C1; box-shadow: 0 4px 16px rgba(140, 91, 50, 0.06);">
-            <div style="font-size:0.75rem; color:#8C5B32; font-weight:bold; letter-spacing:1px; margin-bottom:6px;">【正統白米・安神米卦盤】</div>
-            
-            <!-- 擬真白米米卦圖示與呼吸光圈 -->
-            <div style="position:relative; width:110px; height:110px; margin:0 auto 10px auto; display:flex; align-items:center; justify-content:center;">
-              <div id="shoujingRiceAura" style="position:absolute; width:100px; height:100px; border-radius:50%; background:radial-gradient(circle, rgba(198,143,66,0.18) 0%, rgba(198,143,66,0) 70%);"></div>
-              <div id="shoujingRiceBowl" style="width:82px; height:82px; cursor:pointer; user-select:none; transition:transform 0.2s; display:flex; align-items:center; justify-content:center; background:#FFF; border-radius:50%; border:1.5px solid #F0DFCF; box-shadow:0 3px 12px rgba(140,91,50,0.12);" onclick="triggerShoujingHold()">
-                <img src="assets/icons/米.png" alt="安神米卦盤" style="width:68px; height:68px; object-fit:contain;">
-              </div>
-            </div>
-
-            <div id="shoujingStatusText" style="font-size:0.9rem; font-weight:bold; color:#A62824; letter-spacing:0.5px;">
-              點擊上方米盤，長按 3 秒靜心凝神
-            </div>
-            <div style="font-size:0.72rem; color:#7A6F66; margin-top:4px;">
-              觀想開基聖母慈光撫頂・心神歸位
-            </div>
-          </div>
-
-          <button class="lb-primary-btn" id="shoujingStartBtn" style="background:#8C5B32; display:flex; align-items:center; justify-content:center; gap:6px;" onclick="startShoujingRitual()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C9 7 4 11 4 16A8 8 0 0 0 20 16C20 11 15 7 12 2Z"/></svg>
-            啟動白米收驚・焚香誦咒安神
-          </button>
-        </div>
-
-        <!-- 步驟二：安魂成果與三媽賜符 (預設隱藏) -->
-        <div id="shoujingStep2" style="display:none; text-align:center;">
-          <div style="background:#FFF; border:1.5px solid #E8D8C8; border-radius:12px; padding:16px; margin-bottom:12px; box-shadow:0 4px 12px rgba(140,91,50,0.08);">
-            <div style="width:48px; height:48px; border-radius:50%; background:#FAF5F0; border:1px solid #E8D8C8; display:flex; align-items:center; justify-content:center; margin:0 auto 8px auto; color:#C68F42;">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            </div>
-            <div style="font-size:1.1rem; font-weight:bold; color:#8C5B32; margin:6px 0;">
-              【魂魄歸體・元辰安泰】
-            </div>
-            <div style="font-size:0.82rem; color:#555; line-height:1.7; text-align:left; background:#FAF5F0; padding:10px 12px; border-radius:8px; margin:10px 0; border:1px solid #E8D8C8;">
-              <p style="margin:2px 0;"><strong>白米卦象：</strong>米粒齊整圓潤，主浮煞盡散，驚擾已隨青煙化去。</p>
-              <p style="margin:2px 0;"><strong>湄洲三媽敕令神咒：</strong>「天清地寧，三魂歸體，七魄守形，神刀一下，萬煞潛藏。急急如律令！」</p>
-              <p style="margin:2px 0; color:#8C5B32;"><strong>廟祝奉茶撫慰：</strong>「心安即是家鄉，飲一杯熱茶，今夜定得甘甜好眠。」</p>
-            </div>
-            
-            <!-- 數位開運安神符 -->
-            <div style="background:#FFF9EE; border:1px dashed #C68F42; padding:8px; border-radius:8px; font-size:0.78rem; color:#8C5B32;">
-              示範：數位收驚儀式體驗。實際收驚與祈福，請洽廟方。
-            </div>
-          </div>
-
-          <div style="display:flex; gap:10px;">
-            <button class="lb-primary-btn" style="flex:1; background:#5C381E;" onclick="resetShoujingView()">
-              為親友再收一次
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7.9 宮廟特色：新車預約淨車消煞 Modal (Jingche Modal) -->
-  <div class="lb-modal-overlay" id="jingcheModal" onclick="closeLbModal('jingcheModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()" style="max-height:88vh; overflow-y:auto;">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="8" width="16" height="8" rx="2"/>
-            <circle cx="6" cy="16" r="2"/>
-            <circle cx="14" cy="16" r="2"/>
-            <path d="M18 10 C20 7 21 5 21 3 C19 3 17 4 16 6"/>
-          </svg>
-          宮廟正統・愛車淨化消煞預約
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('jingcheModal')">✕</button>
-      </div>
-      <div style="font-size:0.86rem; line-height:1.6; color:#444;">
-        <p style="margin-bottom:8px;"><strong>【宮廟正統淨車科儀】</strong><br>
-        新車牽回、行經事故路段、出入穢地或遇車關擦撞，由廟方法師以三媽淨水符灑淨車身四輪、誦咒解化車關煞氣，確保行車出入大吉平安（法師不收紅包，隨喜添油香）。</p>
-
-        <div style="background:#FAF5F0; border:1px solid #E8D8C8; border-radius:10px; padding:12px; margin-bottom:12px;">
-          <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-            <label style="font-size:0.8rem; color:#555; font-weight:bold;">車主姓名：</label>
-            <input type="text" id="jingcheOwner" placeholder="車主姓名" value="王信士" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-          </div>
-          <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-            <label style="font-size:0.8rem; color:#555; font-weight:bold;">車輛號牌：</label>
-            <input type="text" id="jingchePlate" placeholder="例如：ABC-8888" value="BMQ-1721" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-          </div>
-          <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-            <label style="font-size:0.8rem; color:#555; font-weight:bold;">車輛類型：</label>
-            <select id="jingcheType" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem; background:#FFF;">
-              <option value="car">自用小客車 / 新車交車</option>
-              <option value="moto">重型機車 / 普通機車</option>
-              <option value="truck">貨車 / 商用營運車</option>
-              <option value="safe">化解車關・近期有擦撞受驚</option>
-            </select>
-          </div>
-          <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center;">
-            <label style="font-size:0.8rem; color:#555; font-weight:bold;">預約良辰：</label>
-            <input type="date" id="jingcheDate" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-          </div>
-        </div>
-
-        <div style="background:#FFF9EE; border-left:3px solid #C68F42; padding:8px 12px; border-radius:4px; font-size:0.76rem; color:#8C5B32; margin-bottom:12px;">
-          📌 <strong>淨車當日須知：</strong>請依約定吉時將愛車開至宮廟廟前廣場停妥，先入大殿向開基媽祖稟報，法師即行淨化開光儀軌。
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <button class="lb-primary-btn" style="flex:1; background:#8C5B32;" onclick="submitJingcheOrder()">
-            預約良辰淨車・領數位行車符
-          </button>
-          <button class="lb-primary-btn" style="flex:1; background:#5C381E;" onclick="closeLbModal('jingcheModal')">
-            關閉
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7.10 宮廟特色：註生娘娘求子換花與媽祖拜契 Modal (Huanhua & Baiqi Modal) -->
-  <div class="lb-modal-overlay" id="huanhuaModal" onclick="closeLbModal('huanhuaModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()" style="max-height:88vh; overflow-y:auto;">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M12 12v3"/>
-            <rect x="8" y="15" width="8" height="6" rx="2"/>
-          </svg>
-          註生娘娘換花・媽祖拜契做義子
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('huanhuaModal')">✕</button>
-      </div>
-
-      <!-- 頁籤切換：1. 求子換花 / 2. 神明拜契認義子 -->
-      <div style="display:flex; background:#FAF5F0; border-radius:10px; padding:3px; margin-bottom:12px; border:1px solid #E8D8C8;">
-        <button id="tabHuanhuaBtn" style="flex:1; padding:7px 0; font-size:0.82rem; font-weight:bold; border-radius:8px; border:none; background:#FFF; color:#A62824; box-shadow:0 1px 4px rgba(0,0,0,0.08); cursor:pointer;" onclick="switchHuanhuaTab('huanhua')">
-          註生娘娘換花求子
-        </button>
-        <button id="tabBaiqiBtn" style="flex:1; padding:7px 0; font-size:0.82rem; font-weight:bold; border-radius:8px; border:none; background:transparent; color:#8C5B32; cursor:pointer;" onclick="switchHuanhuaTab('baiqi')">
-          拜契神明做義子
-        </button>
-      </div>
-
-      <!-- 分頁 1：求子換花 -->
-      <div id="huanhuaTab1">
-        <div style="font-size:0.85rem; line-height:1.6; color:#444;">
-          <p style="margin-bottom:8px;">依循道法本命花欉儀軌：每人在陰司皆有一株本命花樹，白花主男、紅花主女。宮廟註生娘娘慈悲，助夫妻添花換花、祈求麟兒鳳女。</p>
-          
-          <div style="background:#FDF2F0; border:1px solid #F3C5C2; border-radius:10px; padding:12px; margin-bottom:12px;">
-            <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-              <label style="font-size:0.8rem; color:#555; font-weight:bold;">善信夫婦：</label>
-              <input type="text" id="huanhuaCouple" placeholder="夫與妻姓名" value="林善信・李信女" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-            </div>
-            <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-              <label style="font-size:0.8rem; color:#555; font-weight:bold;">祈求願景：</label>
-              <select id="huanhuaTarget" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem; background:#FFF;">
-                <option value="white">換白花（祈求得男・添丁納吉）</option>
-                <option value="red">換紅花（祈求千金・掌上明珠）</option>
-                <option value="nourish">栽花養欉（護佑胎兒平安・順利著床）</option>
-              </select>
-            </div>
-          </div>
-
-          <div style="background:#FFFDF9; border:1px dashed #A62824; padding:10px; border-radius:8px; font-size:0.78rem; color:#A62824; margin-bottom:12px;">
-            ✨ <strong>註生娘娘換花古禮：</strong>夫妻偕同來廟備鮮花一對、素果香燭，於殿前焚香稟白後，擲出三聖筊應允，即可將廟中供花與自備鮮花相換帶回安奉。
-          </div>
-
-          <button class="lb-primary-btn" style="background:#A62824;" onclick="submitHuanhuaPrayer()">
-            線上敬呈換花疏文・祈得貴子
-          </button>
-        </div>
-      </div>
-
-      <!-- 分頁 2：拜契神明 (做義子/義女) -->
-      <div id="huanhuaTab2" style="display:none;">
-        <div style="font-size:0.85rem; line-height:1.6; color:#444;">
-          <p style="margin-bottom:8px;"><strong>【拜契神明・契子女福緣】</strong><br>
-          為祈求孩子好養易帶、乖巧聰穎，或信士成年後求神明常佑，可拜宮廟神尊為「義父義母」，終身蒙神恩加被。</p>
-          
-          <div style="background:#FFF9EE; border:1px solid #E8D8C8; border-radius:10px; padding:12px; margin-bottom:12px;">
-            <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-              <label style="font-size:0.8rem; color:#555; font-weight:bold;">拜契信士：</label>
-              <input type="text" id="baiqiChildName" placeholder="孩子或信士姓名" value="陳小信士 (3歲)" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
-            </div>
-            <div style="display:grid; grid-template-columns:75px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
-              <label style="font-size:0.8rem; color:#555; font-weight:bold;">仰奉神尊：</label>
-              <select id="baiqiGod" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem; background:#FFF;">
-                <option value="mazu">湄洲開基媽祖 (大墩三媽 - 義母)</option>
-                <option value="guandi">關聖帝君 (忠義威武 - 義父)</option>
-                <option value="chenghuang">境主城隍老爺 (保泰除煞 - 義父)</option>
-                <option value="guanyin">觀音佛祖 (慈悲大士 - 義母)</option>
-              </select>
-            </div>
-          </div>
-
-          <div style="background:#FAF5F0; border:1px dashed #8C5B32; padding:10px; border-radius:8px; font-size:0.78rem; color:#8C5B32; margin-bottom:12px;">
-            🪔 <strong>認契規範：</strong>未滿16歲由父母代求，滿16歲可自請。獲賜三聖杯即正式頒發「宮廟契子認契證書」，並於神明聖誕推播祝壽提醒。
-          </div>
-
-          <button class="lb-primary-btn" style="background:#8C5B32;" onclick="submitBaiqiOrder()">
-            線上請示拜契・生成數位認契書
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7.11 宮廟特色：歲次丙午四季公籤（士農工商國運百業）Modal (Siji Modal) -->
-  <div class="lb-modal-overlay" id="sijiModal" onclick="closeLbModal('sijiModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()" style="max-height:88vh; overflow-y:auto;">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" style="display:flex; align-items:center; gap:6px;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8C5B32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="5" y1="3" x2="5" y2="21"/>
-            <line x1="10" y1="3" x2="10" y2="21"/>
-            <line x1="15" y1="3" x2="15" y2="21"/>
-            <line x1="20" y1="3" x2="20" y2="21"/>
-            <line x1="2" y1="7" x2="22" y2="7"/>
-            <line x1="2" y1="17" x2="22" y2="17"/>
-          </svg>
-          宮廟・四季國運百業聖籤
-        </div>
-        <button class="lb-sheet-close" onclick="closeLbModal('sijiModal')">✕</button>
-      </div>
-
-      <div style="font-size:0.86rem; line-height:1.6; color:#444;">
-        <p style="margin-bottom:8px;">宮廟每年正月初四接神日，九天司命真君降壇抽取<strong>「士、農、工、商、人口、六畜」</strong>六大四季聖籤，指點年度百業吉凶走勢：</p>
-        
-        <!-- 行業切換標籤 -->
-        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
-          <button class="siji-btn active" id="sijiBtn_shi" onclick="switchSiji('shi')" style="padding:6px 12px; font-size:0.8rem; font-weight:bold; border-radius:20px; border:1px solid #C68F42; background:#FFF9EE; color:#8C5B32; cursor:pointer;">
-            士（求學官職）
-          </button>
-          <button class="siji-btn" id="sijiBtn_nong" onclick="switchSiji('nong')" style="padding:6px 12px; font-size:0.8rem; font-weight:bold; border-radius:20px; border:1px solid #ECE7E1; background:#FFF; color:#666; cursor:pointer;">
-            農（生技產銷）
-          </button>
-          <button class="siji-btn" id="sijiBtn_gong" onclick="switchSiji('gong')" style="padding:6px 12px; font-size:0.8rem; font-weight:bold; border-radius:20px; border:1px solid #ECE7E1; background:#FFF; color:#666; cursor:pointer;">
-            工（製造科技）
-          </button>
-          <button class="siji-btn" id="sijiBtn_shang" onclick="switchSiji('shang')" style="padding:6px 12px; font-size:0.8rem; font-weight:bold; border-radius:20px; border:1px solid #ECE7E1; background:#FFF; color:#666; cursor:pointer;">
-            商（經商貿易）
-          </button>
-          <button class="siji-btn" id="sijiBtn_ren" onclick="switchSiji('ren')" style="padding:6px 12px; font-size:0.8rem; font-weight:bold; border-radius:20px; border:1px solid #ECE7E1; background:#FFF; color:#666; cursor:pointer;">
-            人口（家宅平安）
-          </button>
-        </div>
-
-        <!-- 籤詩與 AI 廟祝開示卡片 -->
-        <div id="sijiCard" style="background:#FFFDF8; border:1.5px solid #E8D8C8; border-radius:12px; padding:14px; box-shadow:0 4px 12px rgba(140,91,50,0.06); margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #ECE7E1; padding-bottom:8px; margin-bottom:8px;">
-            <strong style="color:#A62824; font-size:0.95rem;" id="sijiTitle">【士運・公籤】甲申籤</strong>
-            <span style="font-size:0.72rem; background:#FFF9EE; color:#C68F42; padding:2px 8px; border-radius:10px; font-weight:bold; border:1px solid #E8D8C8;" id="sijiBadge">中吉・守成待時</span>
-          </div>
-
-          <!-- 籤詩原文 -->
-          <div style="font-family:'Noto Serif TC', serif; font-size:0.92rem; color:#2B1810; line-height:1.7; text-align:center; padding:8px 0; background:#FFF; border-radius:8px; margin-bottom:10px; border:1px solid #ECE7E1;" id="sijiPoem">
-            只恐前途明有變<br>
-            勸君作急可宜先<br>
-            且守長江無大事<br>
-            命逢太白守身邊
-          </div>
-
-          <!-- AI 白話解讀 -->
-          <div style="font-size:0.82rem; color:#555; line-height:1.6;" id="sijiInterpret">
-            <p style="margin:3px 0;"><strong>📖 白話詳解：</strong>當前局勢表面平靜，但暗潮湧動。考生、公職與職場進階者，切莫急功近利更換跑道，宜守穩本分，待吉星太白金星護持，自能逢凶化吉安然過關。</p>
-            <p style="margin:3px 0; color:#8C5B32;"><strong>✨ 開基三媽提點：</strong>穩紮根基，靜待良機，不爭一時之長短，終成大器。</p>
-          </div>
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <button class="lb-primary-btn" style="flex:1; background:#A62824; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="closeLbModal('sijiModal'); openDivinationFlow();">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="3" x2="8" y2="10"/><line x1="12" y1="2" x2="12" y2="10"/><line x1="16" y1="3" x2="16" y2="10"/><path d="M5 10 L19 10 L17 22 L7 22 Z"/></svg>
-            個人困惑・個別請示三媽靈籤
-          </button>
-          <button class="lb-primary-btn" style="flex:1; background:#5C381E;" onclick="closeLbModal('sijiModal')">
-            我知道了
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 8. 宮廟詳情 Modal (龍山寺 / 城隍廟 / 行天宮 動態切換) -->
-  <div class="lb-modal-overlay" id="templeModal" onclick="closeLbModal('templeModal')">
-    <div class="lb-sheet" onclick="event.stopPropagation()">
-      <div class="lb-sheet-bar"></div>
-      <div class="lb-sheet-header">
-        <div class="lb-sheet-title" id="templeModalTitle">廟宇詳情</div>
-        <button class="lb-sheet-close" onclick="closeLbModal('templeModal')">✕</button>
-      </div>
-      <div id="templeModalBody" style="font-size:0.86rem; line-height:1.7; color:#444; margin-bottom:14px;">
-        <!-- 動態內容注入 -->
-      </div>
-      <div style="display:flex; gap:10px;">
-        <button class="lb-primary-btn" style="flex:1; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="openDivinationFlow(); closeLbModal('templeModal');">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="8" y1="3" x2="8" y2="10"/><line x1="12" y1="2" x2="12" y2="10"/><line x1="16" y1="3" x2="16" y2="10"/><path d="M5 10 L19 10 L17 22 L7 22 Z"/></svg>
-          向此神尊求籤
-        </button>
-        <button class="lb-primary-btn" id="templeMapBtn" style="flex:1; background:#333; display:flex; align-items:center; justify-content:center; gap:5px;" onclick="openTempleMap()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          地圖導航
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- 9. 信士中心 Modal -->
   <div class="lb-modal-overlay" id="profileModal" onclick="closeLbModal('profileModal')">
     <div class="lb-sheet" onclick="event.stopPropagation()">
@@ -4794,42 +3824,6 @@
         <div id="lbUserProfileName" style="font-size:1.1rem; font-weight:bold; color:#111;">信士 連線中</div>
         <div style="font-size:0.75rem; color:#888; margin-top:2px;">LINE 認證善信專區</div>
 
-        <!-- 祈安科儀服務卡：生肖歲煞 與 白米收驚 -->
-        <div style="margin: 14px 0 10px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left;">
-          <!-- 服務 1：生肖歲煞 -->
-          <div onclick="closeLbModal('profileModal'); openLbModal('zodiacModal');" style="background:#FFF9EE; border:1.5px solid #F2DAAB; border-radius:12px; padding:12px 10px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 2px 6px rgba(198,143,66,0.08); transition:transform 0.15s;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-              <div style="width:34px; height:34px; border-radius:8px; background:#FFF; border:1px solid #F2DAAB; display:flex; align-items:center; justify-content:center; color:#8C5B32;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="12" cy="12" r="9.5"/>
-                  <path d="M12 2.5 A4.75 4.75 0 0 0 12 12 A4.75 4.75 0 0 1 12 21.5"/>
-                  <circle cx="12" cy="7.25" r="1.5" fill="currentColor"/>
-                  <circle cx="12" cy="16.75" r="1.5" fill="currentColor"/>
-                </svg>
-              </div>
-              <span style="background:#8C5B32; color:#FFF; font-size:0.6rem; font-weight:bold; padding:2px 6px; border-radius:10px;">流年排盤</span>
-            </div>
-            <div>
-              <div style="font-weight:bold; color:#2C221E; font-size:0.9rem; margin-bottom:2px;">生肖歲煞</div>
-              <div style="font-size:0.7rem; color:#8C5B32; line-height:1.3;">沖煞測算・逢凶化吉 ›</div>
-            </div>
-          </div>
-
-          <!-- 服務 2：白米收驚 -->
-          <div onclick="closeLbModal('profileModal'); openLbModal('shoujingModal');" style="background:#FAF5F0; border:1.5px solid #E5DDD3; border-radius:12px; padding:12px 10px; cursor:pointer; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 2px 6px rgba(140,91,50,0.06); transition:transform 0.15s;">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
-              <div style="width:34px; height:34px; border-radius:8px; background:#FFF; border:1px solid #E5DDD3; display:flex; align-items:center; justify-content:center;">
-                <img src="assets/icons/米.png" alt="白米收驚" style="width:24px; height:24px; object-fit:contain;">
-              </div>
-              <span style="background:#A62824; color:#FFF; font-size:0.6rem; font-weight:bold; padding:2px 6px; border-radius:10px;">正統科儀</span>
-            </div>
-            <div>
-              <div style="font-weight:bold; color:#2C221E; font-size:0.9rem; margin-bottom:2px;">白米收驚</div>
-              <div style="font-size:0.7rem; color:#A62824; line-height:1.3;">安神米卦・化煞定心 ›</div>
-            </div>
-          </div>
-        </div>
-
         <!-- 服務 3：正念冥想 -->
         <div onclick="closeLbModal('profileModal'); openMeditationPage();" style="background:#FFF9EE; border:1.5px solid #E8D5C1; border-radius:12px; padding:11px 14px; margin: 0 0 10px 0; cursor:pointer; display:flex; align-items:center; justify-content:space-between; box-shadow:0 2px 6px rgba(198,143,66,0.08); text-align:left; transition:transform 0.15s;">
           <div style="display:flex; align-items:center; gap:10px;">
@@ -4851,10 +3845,6 @@
           <div style="display:flex; align-items:center; gap:6px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C68F42" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
             <span id="profileQuestStatusText"><strong>數位尋寶資格</strong>：《藍興之謎》啟動碼（點擊下方「開始遊戲」）</span>
-          </div>
-          <div style="display:flex; align-items:center; gap:6px; margin-top:8px;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="2"><line x1="8" y1="3" x2="8" y2="10"/><line x1="12" y1="2" x2="12" y2="10"/><line x1="16" y1="3" x2="16" y2="10"/><path d="M5 10 L19 10 L17 22 L7 22 Z"/></svg>
-            <span><strong>累計求籤次數</strong>：已獲賜正身媽神意靈籤 1 支</span>
           </div>
           <div style="display:flex; align-items:center; gap:6px; margin-top:8px;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8C5B32" stroke-width="2"><path d="M4 8 L20 8"/><path d="M2 11 L22 11"/><line x1="7" y1="8" x2="7" y2="22"/><line x1="17" y1="8" x2="17" y2="22"/></svg>
@@ -5473,16 +4463,12 @@
         openRouteDetailPage(routeId);
       } else if (targetPage === 'lighting') {
         openLightingPage();
+      } else if (targetPage === 'events' || targetModal === 'calendar') {
+        openLbModal('calendarModal');
       } else if (targetPage === 'profile' || targetModal === 'profile') {
         openLbModal('profileModal');
-      } else if (targetModal === 'zodiac') {
-        openLbModal('zodiacModal');
-      } else if (targetModal === 'shoujing') {
-        openLbModal('shoujingModal');
       } else if (targetModal === 'sticker' || targetModal === 'stickers' || targetPage === 'sticker' || targetPage === 'stickers') {
         openLbModal('stickerModal');
-      } else if (targetModal === 'charity') {
-        openLbModal('charityModal');
       }
     });
 
@@ -5607,82 +4593,17 @@
           { id: "wc_6", code: "⑥", name: "返回萬春宮大殿 (尋回寶物・祈安圓滿)", lat: 24.1432, lng: 120.6806, desc: "完成尋寶後由服務台依活動規則核驗【《藍興之謎》通關限定版聖筊擺飾】資格" }
         ]
       },
-      oldtown: {
-        id: "oldtown",
-        name: "中區舊城商圈走讀",
-        badge: "常民信仰",
-        iconColor: "#5C381E",
-        iconBg: "#FAF4EC",
-        checkpoints: [
-          { id: "ot_1", code: "Ⓐ", name: "大墩福德祠 (求財保民)", lat: 24.1418, lng: 120.6821 },
-          { id: "ot_2", code: "Ⓑ", name: "第二市場六角樓 (百年奉茶)", lat: 24.1425, lng: 120.6789 },
-          { id: "ot_3", code: "Ⓒ", name: "中區輔天宮 (尊王除瘟)", lat: 24.1445, lng: 120.6830 }
-        ]
-      },
-      rainroute: {
-        id: "rainroute",
-        name: "大墩祈雨除災香路",
-        badge: "甘霖歷史",
-        iconColor: "#8C5B32",
-        iconBg: "#FAF5EE",
-        checkpoints: [
-          { id: "rr_1", code: "Ⓐ", name: "開基天后古壇 (歷史祈雨壇)", lat: 24.1432, lng: 120.6806 },
-          { id: "rr_2", code: "Ⓑ", name: "柳川水神福德祠 (甘霖古道)", lat: 24.1402, lng: 120.6775 },
-          { id: "rr_3", code: "Ⓒ", name: "綠川親水福德爺 (巡境行腳)", lat: 24.1388, lng: 120.6840 }
-        ]
-      },
-      sevenmazu: {
-        id: "sevenmazu",
-        name: "1917 台中七媽會世紀香路",
-        badge: "世紀盛典",
-        iconColor: "#C68F42",
-        iconBg: "#FFF9EE",
-        checkpoints: [
-          { id: "sm_1", code: "Ⓐ", name: "天后聖母大殿 (七媽會聯庄主座)", lat: 24.1432, lng: 120.6806 },
-          { id: "sm_2", code: "Ⓑ", name: "台中火車站舊站 (鐵道駐駕遺址)", lat: 24.1368, lng: 120.6850 },
-          { id: "sm_3", code: "Ⓒ", name: "彰化南瑤宮分靈站 (百年進香步道)", lat: 24.1420, lng: 120.6800 }
-        ]
-      }
     };
 
     // 運行時動態香路總表（ROUTES_DATA）
     let ROUTES_DATA = {};
-    let activeRouteId = 'nearby_dynamic';
+    let activeRouteId = 'wanchun';
     let userCurrentCoords = null;
     let hasUserGpsFix = false;
 
     // 動態更新 ROUTES_DATA：依據使用者實際位置自動組裝身邊中小廟宇路線
     function rebuildDynamicRoutes(userLat, userLng) {
       ROUTES_DATA = {};
-
-      // 1. 動態組裝第一條「身邊周邊中小廟宇巡禮」 (Dynamic Nearby Walking Tour)
-      let sortedTemples = ALL_TEMPLES_DB.map(t => {
-        const dist = calculateHaversine(userLat, userLng, t.lat, t.lng);
-        return { ...t, distanceKm: dist };
-      });
-      sortedTemples.sort((a, b) => a.distanceKm - b.distanceKm);
-      const nearestForRoute = sortedTemples.slice(0, 3);
-
-      ROUTES_DATA['nearby_dynamic'] = {
-        id: "nearby_dynamic",
-        name: "身邊中小宮廟巡禮",
-        badge: "📍 動態依位置生成",
-        iconColor: "#A62824",
-        iconBg: "#FFF2F0",
-        subtitle: nearestForRoute.map(t => t.name).join(" ➔ "),
-        desc: "系統依據您當前位置，即時串聯身邊最近的 3 座在地土地公、王爺與媽祖古廟，適合散步參拜。",
-        totalSteps: nearestForRoute.length,
-        checkpoints: nearestForRoute.map((t, idx) => ({
-          id: `dyn_${t.id}`,
-          code: String.fromCharCode(65 + idx), // A, B, C...
-          name: `${t.name} (${t.deity})`,
-          lat: t.lat,
-          lng: t.lng,
-          address: t.address,
-          computedDist: t.distanceKm,
-          completed: isCheckpointCompleted(`dyn_${t.id}`) || isCheckpointCompleted(t.id)
-        }))
-      };
 
       // 2. 注入各主題路線並動態計算站點完成狀態與距離
       Object.entries(BASE_THEMATIC_ROUTES).forEach(([key, baseRoute]) => {
@@ -5706,7 +4627,7 @@
 
       // 確保 activeRouteId 存在
       if (!ROUTES_DATA[activeRouteId]) {
-        activeRouteId = 'nearby_dynamic';
+        activeRouteId = 'wanchun';
       }
     }
 
@@ -6234,7 +5155,7 @@
       if (routeId && ROUTES_DATA[routeId]) {
         activeRouteId = routeId;
       } else if (!ROUTES_DATA[activeRouteId]) {
-        activeRouteId = 'nearby_dynamic';
+        activeRouteId = 'wanchun';
       }
 
       renderRouteDetailView(activeRouteId);
@@ -7093,511 +6014,8 @@
       return R * c;
     }
 
-    // ==============================================
-    // 全台中小廟宇與在地名剎資料庫 (Geo Database)
-    // ==============================================
-    const ALL_TEMPLES_DB = [
-      // ==========================================
-      // 1. 台北市與新北市生活圈（中小廟宇與在地古剎）
-      // ==========================================
-      {
-        id: "taipei_tianhou",
-        name: "台北天后宮",
-        deity: "天上聖母（西門町媽祖）",
-        type: "市區名剎",
-        lat: 25.0425,
-        lng: 121.5065,
-        address: "台北市萬華區成都路51號",
-        tag: "西門町守護神・弘法大師",
-        routeId: "wanchun",
-        checkpointId: "tp_1"
-      },
-      {
-        id: "taipei_longshan",
-        name: "艋舺龍山寺",
-        deity: "觀世音菩薩・天上聖母",
-        type: "國定古蹟",
-        lat: 25.0368,
-        lng: 121.4999,
-        address: "台北市萬華區廣州街211號",
-        tag: "三百年香火・月老靈驗",
-        routeId: "wanchun",
-        checkpointId: "tp_2"
-      },
-      {
-        id: "taipei_qingshan",
-        name: "艋舺青山宮",
-        deity: "靈安尊王（青山王）",
-        type: "直轄市定古蹟",
-        lat: 25.0381,
-        lng: 121.4988,
-        address: "台北市萬華區貴陽街二段218號",
-        tag: "青山王祭・夜巡除瘟",
-        routeId: "wanchun",
-        checkpointId: "tp_3"
-      },
-      {
-        id: "taipei_xiahai",
-        name: "台北霞海城隍廟",
-        deity: "城隍尊神・月下老人",
-        type: "大稻埕名廟",
-        lat: 25.0557,
-        lng: 121.5101,
-        address: "台北市大同區迪化街一段61號",
-        tag: "超人氣月老・大稻埕古街",
-        routeId: "oldtown",
-        checkpointId: "tp_4"
-      },
-      {
-        id: "taipei_cisheng",
-        name: "大稻埕慈聖宮",
-        deity: "天上聖母（大稻埕媽）",
-        type: "歷史名剎",
-        lat: 25.0601,
-        lng: 121.5126,
-        address: "台北市大同區保安街49巷17號",
-        tag: "廟前傳統小吃・百年榕樹",
-        routeId: "oldtown",
-        checkpointId: "tp_5"
-      },
-      {
-        id: "taipei_xingtian",
-        name: "台北行天宮",
-        deity: "關聖帝君（恩主公）",
-        type: "正氣名廟",
-        lat: 25.0598,
-        lng: 121.5337,
-        address: "台北市中山區民權東路二段109號",
-        tag: "收驚濟世・誠心敬奉",
-        routeId: "wanchun",
-        checkpointId: "tp_6"
-      },
-      {
-        id: "taipei_baoan",
-        name: "大龍峒保安宮",
-        deity: "保生大帝",
-        type: "國定古蹟",
-        lat: 25.0735,
-        lng: 121.5156,
-        address: "台北市大同區哈密街61號",
-        tag: "醫神保生・聯合國文化獎",
-        routeId: "wanchun",
-        checkpointId: "tp_7"
-      },
-      {
-        id: "taipei_songshan_ciyou",
-        name: "松山慈祐宮",
-        deity: "天上聖母（黑面媽祖）",
-        type: "錫口大廟",
-        lat: 25.0505,
-        lng: 121.5775,
-        address: "台北市松山區八德路四段761號",
-        tag: "饒河街夜市地標・護佑商街",
-        routeId: "oldtown",
-        checkpointId: "tp_8"
-      },
-      {
-        id: "taipei_songshan_fude",
-        name: "松山福德宮",
-        deity: "福德正神",
-        type: "街角土地公",
-        lat: 25.0508,
-        lng: 121.5760,
-        address: "台北市松山區饒河街",
-        tag: "保境招財・夜市守護",
-        routeId: "oldtown",
-        checkpointId: "tp_9"
-      },
-      {
-        id: "taipei_wenchang",
-        name: "台北文昌宮",
-        deity: "文昌梓潼帝君",
-        type: "金榜功名廟",
-        lat: 25.0585,
-        lng: 121.5218,
-        address: "台北市中山區民生西路45巷9弄",
-        tag: "雙連文昌・考生必拜",
-        routeId: "wanchun",
-        checkpointId: "tp_10"
-      },
-      {
-        id: "taipei_jingmei",
-        name: "景美集應廟",
-        deity: "保儀尊王（尪公）",
-        type: "市定古蹟",
-        lat: 24.9918,
-        lng: 121.5412,
-        address: "台北市文山區景美街37號",
-        tag: "景美古街・安溪高姓祖廟",
-        routeId: "oldtown",
-        checkpointId: "tp_11"
-      },
-      {
-        id: "taipei_shilin_cixian",
-        name: "士林慈諴宮",
-        deity: "天上聖母（士林媽祖）",
-        type: "市定古蹟",
-        lat: 25.0888,
-        lng: 121.5245,
-        address: "台北市士林區大南路84號",
-        tag: "士林夜市核心・古蹟戲台",
-        routeId: "wanchun",
-        checkpointId: "tp_12"
-      },
-      {
-        id: "newtaipei_cihui",
-        name: "板橋慈惠宮",
-        deity: "天上聖母（板橋媽祖）",
-        type: "新北名剎",
-        lat: 25.0085,
-        lng: 121.4580,
-        address: "新北市板橋區府中路81號",
-        tag: "府中商圈核心・郭董發跡廟",
-        routeId: "wanchun",
-        checkpointId: "ntp_1"
-      },
-      {
-        id: "newtaipei_hongludi",
-        name: "烘爐地南山福德宮",
-        deity: "福德正神（土地公）",
-        type: "求財名山大廟",
-        lat: 24.9620,
-        lng: 121.4985,
-        address: "新北市中和區興南路二段",
-        tag: "大土地公神像・24小時求財夜景",
-        routeId: "oldtown",
-        checkpointId: "ntp_2"
-      },
-
-      // ==========================================
-      // 2. 台中市生活圈（在地身邊中小廟宇與名剎）
-      // ==========================================
-      {
-        id: "wanchun",
-        name: "開基天后廟",
-        deity: "湄洲天上聖母",
-        type: "三百年古剎",
-        lat: 24.1432,
-        lng: 120.6806,
-        address: "台中市中區成功路212號",
-        tag: "咸豐古鐘・光緒御匾",
-        routeId: "wanchun",
-        checkpointId: "wc_1"
-      },
-      {
-        id: "fude_dadun",
-        name: "大墩福德祠",
-        deity: "福德正神",
-        type: "角頭土地公",
-        lat: 24.1418,
-        lng: 120.6821,
-        address: "台中市中區光復路",
-        tag: "護民守土・商街招財",
-        routeId: "oldtown",
-        checkpointId: "ot_1"
-      },
-      {
-        id: "market2",
-        name: "第二市場文化站",
-        deity: "常民文史",
-        type: "百年六角樓",
-        lat: 24.1425,
-        lng: 120.6789,
-        address: "台中市中區三民路二段87號",
-        tag: "文化奉茶・古蹟尋味",
-        routeId: "oldtown",
-        checkpointId: "ot_2"
-      },
-      {
-        id: "futian_gong",
-        name: "中區輔天宮",
-        deity: "廣澤尊王",
-        type: "地方角頭廟",
-        lat: 24.1445,
-        lng: 120.6830,
-        address: "台中市中區公園路",
-        tag: "驅瘟消災・尊王保民",
-        routeId: "oldtown",
-        checkpointId: "ot_3"
-      },
-      {
-        id: "river_fude",
-        name: "柳川水神福德祠",
-        deity: "水仙尊王・福德",
-        type: "河畔水神小廟",
-        lat: 24.1402,
-        lng: 120.6775,
-        address: "台中市中區柳川西路",
-        tag: "水神庇護・歷史古道",
-        routeId: "rainroute",
-        checkpointId: "rr_2"
-      },
-      {
-        id: "green_river_fude",
-        name: "綠川親水福德爺",
-        deity: "福德正神",
-        type: "街角福德祠",
-        lat: 24.1388,
-        lng: 120.6840,
-        address: "台中市中區綠川東街",
-        tag: "庇佑鄰里・行腳香路",
-        routeId: "rainroute",
-        checkpointId: "rr_3"
-      },
-      {
-        id: "wanling_ci",
-        name: "東協角頭聖廟",
-        deity: "在地尊神",
-        type: "地方小廟",
-        lat: 24.1375,
-        lng: 120.6855,
-        address: "台中市中區綠川西街",
-        tag: "商圈平安・保境安民",
-        routeId: "oldtown",
-        checkpointId: "ot_1"
-      },
-      {
-        id: "dajia_zhenlan",
-        name: "大甲鎮瀾宮",
-        deity: "天上聖母",
-        type: "海線大廟",
-        lat: 24.3444,
-        lng: 120.6226,
-        address: "台中市大甲區順天路158號",
-        tag: "世界三大宗教盛事",
-        routeId: "sevenmazu",
-        checkpointId: "sm_1"
-      },
-
-      // ==========================================
-      // 3. 彰化、台南與高雄生活圈
-      // ==========================================
-      {
-        id: "changhua_nanyao",
-        name: "彰化南瑤宮",
-        deity: "天上聖母（彰化媽）",
-        type: "進香起點",
-        lat: 24.0674,
-        lng: 120.5397,
-        address: "彰化縣彰化市南瑤路",
-        tag: "笨港進香・七媽會百年聯庄",
-        routeId: "sevenmazu",
-        checkpointId: "sm_3"
-      },
-      {
-        id: "lukang_tianhou",
-        name: "鹿港天后宮",
-        deity: "湄洲天上聖母",
-        type: "國定古蹟",
-        lat: 24.0592,
-        lng: 120.4312,
-        address: "彰化縣鹿港鎮中山路430號",
-        tag: "開基二媽・名揚四海",
-        routeId: "sevenmazu",
-        checkpointId: "sm_1"
-      },
-      {
-        id: "tainan_grand_matsu",
-        name: "府城大天后宮",
-        deity: "天上聖母",
-        type: "國定古蹟",
-        lat: 22.9972,
-        lng: 120.2012,
-        address: "台南市中西區永福路二段",
-        tag: "全台首廟・寧靖王府",
-        routeId: "sevenmazu",
-        checkpointId: "sm_1"
-      },
-      {
-        id: "tainan_fengshen",
-        name: "府城風神廟",
-        deity: "風神尊神",
-        type: "古寺名廟",
-        lat: 22.9984,
-        lng: 120.1950,
-        address: "台南市中西區民權路三段",
-        tag: "全台唯一主祀風神",
-        routeId: "rainroute",
-        checkpointId: "rr_1"
-      },
-      {
-        id: "kaohsiung_sanfeng",
-        name: "高雄三鳳宮",
-        deity: "中壇元帥（三太子）",
-        type: "南台灣太子名廟",
-        lat: 22.6355,
-        lng: 120.2975,
-        address: "高雄市三民區河北二路",
-        tag: "三太子開基名廟・燈海壯觀",
-        routeId: "wanchun",
-        checkpointId: "kh_1"
-      }
-    ];
-
     let isGpsActive = false;
     let visitedStampsCount = 1;
-
-    // 根據經緯度即時識別縣市區名
-    function detectCityFromCoords(lat, lng) {
-      if (lat >= 24.95 && lat <= 25.35 && lng >= 121.35 && lng <= 121.75) {
-        return "台北 / 新北都會區";
-      } else if (lat >= 24.80 && lat < 24.95 && lng >= 121.10 && lng <= 121.40) {
-        return "桃園市區";
-      } else if (lat >= 24.60 && lat < 24.80 && lng >= 120.85 && lng <= 121.15) {
-        return "新竹地區";
-      } else if (lat >= 24.00 && lat <= 24.45 && lng >= 120.45 && lng <= 120.90) {
-        return "台中都會區";
-      } else if (lat >= 23.85 && lat < 24.15 && lng >= 120.30 && lng <= 120.65) {
-        return "彰化地區";
-      } else if (lat >= 22.85 && lat <= 23.35 && lng >= 120.05 && lng <= 120.50) {
-        return "台南古都區";
-      } else if (lat >= 22.45 && lat < 22.85 && lng >= 120.20 && lng <= 120.55) {
-        return "高雄港都區";
-      }
-      return "所在地點生活圈";
-    }
-
-    // 觸發地理定位（LBS 核心引擎：嚴格強制身邊周邊中小廟宇）
-    function triggerGeoLocate(forceFresh = false) {
-      const statusElem = document.getElementById('nearbyLocationStatus');
-      if (statusElem) statusElem.innerHTML = '<span>📍 定位偵測中...</span>';
-
-      if (!navigator.geolocation) {
-        fallbackToNearbyLocal("瀏覽器未支援 GPS");
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          isGpsActive = true;
-          hasUserGpsFix = true;
-          userCurrentCoords = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude
-          };
-          const accuracy = Math.round(pos.coords.accuracy || 15);
-          const cityName = detectCityFromCoords(userCurrentCoords.lat, userCurrentCoords.lng);
-
-          if (statusElem) {
-            statusElem.innerHTML = `<span>📍 目前定位：${cityName} (身邊宮廟已鎖定 ±${accuracy}m)</span><button onclick="triggerGeoLocate(true)" style="background:none; border:none; color:#A62824; font-size:0.68rem; cursor:pointer; padding:0; text-decoration:underline; font-weight:bold;">🔄 重新整理</button>`;
-          }
-
-          // 強制僅計算並渲染周邊最近廟宇（嚴格排他，絕不呈現遙遠外縣市廟宇）
-          renderNearestTemplesFromCoords(userCurrentCoords.lat, userCurrentCoords.lng);
-
-          // 同步更新實境解謎頁面的所有站點即時距離與動態路線
-          rebuildDynamicRoutes(userCurrentCoords.lat, userCurrentCoords.lng);
-          updateAllRouteDistancesFromCoords(userCurrentCoords.lat, userCurrentCoords.lng);
-        },
-        (err) => {
-          isGpsActive = false;
-          let reason = "未開定位，預設市區香路";
-          if (err.code === err.TIMEOUT) reason = "定位逾時，預設市區香路";
-          fallbackToNearbyLocal(reason);
-        },
-        { enableHighAccuracy: true, timeout: 6000, maximumAge: forceFresh ? 0 : 300000 }
-      );
-    }
-
-    // 降級處理：當信眾關閉 GPS 時，預設為熱門信仰中心
-    function fallbackToNearbyLocal(note) {
-      const statusElem = document.getElementById('nearbyLocationStatus');
-      // 若已有紀錄則沿用，否則預設台中核心
-      if (!userCurrentCoords) {
-        userCurrentCoords = { lat: 24.1432, lng: 120.6806 };
-      }
-      const cityName = detectCityFromCoords(userCurrentCoords.lat, userCurrentCoords.lng);
-      if (statusElem) {
-        statusElem.innerHTML = `<span>📍 ${cityName} (${note})</span><button onclick="triggerGeoLocate(true)" style="background:none; border:none; color:#A62824; font-size:0.68rem; cursor:pointer; padding:0; text-decoration:underline; font-weight:bold;">🔄 開啟GPS</button>`;
-      }
-      renderNearestTemplesFromCoords(userCurrentCoords.lat, userCurrentCoords.lng);
-      rebuildDynamicRoutes(userCurrentCoords.lat, userCurrentCoords.lng);
-      updateAllRouteDistancesFromCoords(userCurrentCoords.lat, userCurrentCoords.lng);
-    }
-
-    // 依據座標強制由近至遠渲染「只有身邊附近」的中小廟宇（嚴格門檻：超出版距絕對禁止顯示）
-    function renderNearestTemplesFromCoords(lat, lng) {
-      const container = document.getElementById('nearbyTempleCardsList');
-      if (!container) return;
-
-      // 1. 計算所有收錄廟宇與使用者的球面距離
-      let list = ALL_TEMPLES_DB.map(t => {
-        const dist = calculateHaversine(lat, lng, t.lat, t.lng);
-        return { ...t, distanceKm: dist };
-      });
-
-      // 2. 由近至遠嚴格排序
-      list.sort((a, b) => a.distanceKm - b.distanceKm);
-
-      // 3. 【強制身邊附近門檻】：設定 8.0 公里為周邊生活圈上限
-      // 超過 8.0 公里的遙遠廟宇（例如身在台北卻算到台中 120km），絕對不屬於「身邊周邊廟宇」！
-      const NEARBY_THRESHOLD_KM = 8.0;
-      const nearbyOnly = list.filter(t => t.distanceKm <= NEARBY_THRESHOLD_KM);
-
-      if (nearbyOnly.length > 0) {
-        // 取身邊最近的 3 座中小廟宇呈現
-        const top3 = nearbyOnly.slice(0, 3);
-        container.innerHTML = top3.map((t, idx) => {
-          let distLabel = "";
-          let distColor = "#8C5B32";
-
-          if (t.distanceKm < 0.10) {
-            distLabel = `🟢 本地 ${Math.round(t.distanceKm * 1000)}m (可打卡)`;
-            distColor = "#06C755";
-          } else if (t.distanceKm < 1.0) {
-            distLabel = `距身邊 ${Math.round(t.distanceKm * 1000)}m`;
-            distColor = "#A62824";
-          } else {
-            distLabel = `距身邊 ${t.distanceKm.toFixed(1)}km`;
-            distColor = "#8C5B32";
-          }
-
-          return `
-            <div class="lb-temple-card" onclick="onNearbyTempleClick('${t.id}', '${t.routeId}')" style="background:#FFF; border:1px solid #E8D8C8; border-radius:10px; padding:8px 4px 6px 4px; text-align:center; cursor:pointer; box-shadow:0 1px 4px rgba(140,91,50,0.04); transition:transform 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
-              <div style="width:32px; height:32px; margin:0 auto 3px auto; display:flex; align-items:center; justify-content:center;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#A62824" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 8 L21 8"/>
-                  <path d="M1 5 C8 4 16 4 23 5"/>
-                  <line x1="6" y1="8" x2="6" y2="20"/>
-                  <line x1="18" y1="8" x2="18" y2="20"/>
-                  <path d="M6 12 L18 12"/>
-                </svg>
-              </div>
-              <div style="font-size:0.75rem; font-weight:bold; color:#5C381E; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${t.name}">${t.name}</div>
-              <div style="font-size:0.62rem; color:#7A6F66; transform:scale(0.92); white-space:nowrap;">${t.deity}</div>
-              <div style="font-size:0.63rem; color:${distColor}; font-weight:bold; margin-top:2px; white-space:nowrap;">${distLabel}</div>
-            </div>
-          `;
-        }).join('');
-      } else {
-        // 若身處偏遠或未收錄地區（身邊 8km 內無合作廟宇），誠實呈現周邊狀態，絕不硬塞 120km 外的廟宇當作「周邊」
-        const cityName = detectCityFromCoords(lat, lng);
-        const closestTemple = list[0];
-        container.innerHTML = `
-          <div style="grid-column: 1 / -1; background:#FFF; border:1px dashed #E8D8C8; border-radius:10px; padding:12px 10px; text-align:center;">
-            <div style="font-size:0.8rem; font-weight:bold; color:#5C381E; margin-bottom:4px;">
-              📍 目前定位：${cityName}
-            </div>
-            <div style="font-size:0.72rem; color:#7A6F66; line-height:1.5;">
-              身邊方圓 8 公里內暫無收錄之中小宮廟。<br>
-              距離您最近的收錄名剎為：<strong style="color:#A62824;">${closestTemple ? closestTemple.name : '開基天后廟'}</strong>（距 ${closestTemple ? closestTemple.distanceKm.toFixed(1) : '0'} km）
-            </div>
-            <button onclick="openRouteListPage()" style="margin-top:8px; background:#A62824; color:#FFF; border:none; padding:5px 14px; border-radius:6px; font-size:0.72rem; font-weight:bold; cursor:pointer;">
-              瀏覽全台精選香路地圖 ›
-            </button>
-          </div>
-        `;
-      }
-    }
-    function onNearbyTempleClick(templeId, routeId) {
-      if (TEMPLE_DATA && TEMPLE_DATA[templeId]) {
-        openTempleModal(templeId);
-      } else if (routeId) {
-        openRouteDetailPage(routeId);
-      } else {
-        openRouteListPage();
-      }
-    }
 
     // 同步更新實境解謎頁面中所有解密站點的即時距離
     function updateAllRouteDistancesFromCoords(lat, lng) {
@@ -7730,222 +6148,10 @@
       if (modal) modal.classList.remove('visible');
     }
 
-    // 附近廟宇與文化點資料庫
-    const TEMPLE_DATA = {
-      wanchun: {
-        title: "湄洲天上聖母 開基名剎",
-        body: `<p><strong>大墩三百年開基媽祖・清康熙六十年湄洲奉請</strong></p>
-               <p style="margin:6px 0;"><strong>主祀神尊：</strong>鎮殿媽祖、開基湄洲正身三媽、軟身出巡二媽、千里眼、順風耳尊神。</p>
-               <p style="margin:6px 0;"><strong>重要歷史與古蹟：</strong>康熙六十年（1721）藍廷珍迎請湄洲三媽鎮撫大墩；嘉慶年間大旱祈雨甘霖神蹟；日治大正六年（1917）主辦全台矚目「台中七媽會」；廟內典藏光緒皇帝御賜「大海慈雲」御匾、道光石獅、咸豐古鐘與白石雕龍柱。</p>
-               <p style="margin:6px 0; color:#888;">📍 台中市中區成功路212號（電話：04-22245964）</p>`,
-        mapUrl: "https://maps.google.com/?q=台中市中區成功路212號"
-      },
-      market2: {
-        title: "台中第二市場（六角樓）",
-        body: `<p><strong>百年常民美食與日治市場地標</strong></p>
-               <p style="margin:6px 0;"><strong>文化地標：</strong>建於1917年，六條放射狀街道中央聳立核心六角樓，見證台中大墩百年商業繁華。</p>
-               <p style="margin:6px 0;"><strong>實境尋寶：</strong>大墩實境走讀推薦中繼補給站，深入六角樓尋找歷史謎底，品嚐在地百年傳統美味。</p>
-               <p style="margin:6px 0; color:#888;">📍 台中市中區三民路二段87號（步行距宮廟 350 公尺）</p>`,
-        mapUrl: "https://maps.google.com/?q=台中第二市場"
-      },
-      river: {
-        title: "綠川・柳川文化香路",
-        body: `<p><strong>大墩迎神歷史廊道・水岸生態香路</strong></p>
-               <p style="margin:6px 0;"><strong>香路歷史：</strong>自清代大墩街起，媽祖巡行繞境必經柳川與綠川水系，祈求風調雨順、伏水患保民生。</p>
-               <p style="margin:6px 0;"><strong>當代漫步：</strong>結合水岸日夜景觀與舊城走讀，沿途設置 LINE Touch 藍牙感應打卡點，邊散步邊集神福印章。</p>
-               <p style="margin:6px 0; color:#888;">📍 台中市中區綠川東街 / 柳川東路廊道</p>`,
-        mapUrl: "https://maps.google.com/?q=台中中區柳川水岸步道"
-      }
-    };
-
-    let currentTempleKey = 'wanchun';
-
-    function openTempleModal(key) {
-      const data = TEMPLE_DATA[key];
-      if (!data) return;
-      currentTempleKey = key;
-      document.getElementById('templeModalTitle').innerText = data.title;
-      document.getElementById('templeModalBody').innerHTML = data.body;
-      openLbModal('templeModal');
-    }
-
-    function openTempleMap() {
-      const data = TEMPLE_DATA[currentTempleKey];
-      if (data && data.mapUrl) {
-        window.open(data.mapUrl, '_blank');
-      }
-    }
-
     // ==============================================
-    // 宮廟特色：生肖五大凶星排盤演算法 (Zodiac Evil Star Calculation)
-    // ==============================================
-    const ZODIAC_STAR_DATA = {
-      rat: {
-        name: "生肖 鼠 (子)",
-        badge: "逢天狗凶星・血光損耗",
-        star: "天狗星、吊客星臨宮",
-        impact: "外出易生波折、慎防微恙損傷與血光之災，避免夜遊涉險險境。",
-        blessing: "「心平氣和福星聚，謹言慎行避嫌疑。湄洲聖母靈光護，遠行歸家皆吉期。」",
-        cure: "安奉天上聖母光明燈、行「祭化天狗解厄科儀」，佩戴過爐護身符。"
-      },
-      ox: {
-        name: "生肖 牛 (丑)",
-        badge: "逢卷舌寡宿・暗小人是非",
-        star: "卷舌星、寡宿星入命",
-        impact: "人際往來易招惹口舌是非、小人暗中作祟，夫妻或情侶需防誤會猜忌。",
-        blessing: "「舌底是非休問取，心中自有定風波。三媽慧眼明秋毫，守正清寧得順和。」",
-        cure: "安奉文昌功名燈、行正統「祭化五鬼防小人科儀」，飲用大墩奉茶定心。"
-      },
-      tiger: {
-        name: "生肖 虎 (寅)",
-        badge: "逢白虎大煞・官非刑剋",
-        star: "白虎凶星、天雄星坐鎮",
-        impact: "性情易躁動、恐遇意外傷災、財物損耗或合同官非，切忌與人爭勝強出頭。",
-        blessing: "「猛虎逢春亦順隨，慈航引渡化千危。積德好施仁義在，凶煞化做吉星垂。」",
-        cure: "急需至宮廟行「制化白虎消災法會」，登記消災文疏安奉太歲斗。"
-      },
-      rabbit: {
-        name: "生肖 兔 (卯)",
-        badge: "吉星拱照・微逢暴敗空亡",
-        star: "太陰吉星臨宮，微逢暴敗",
-        impact: "整體運勢平穩向上，女性貴人相助，但切防投機破財，宜守正財。",
-        blessing: "「玉兔清暉照前路，得道多助貴人扶。開基三媽賜豐稔，家肥屋潤展宏圖。」",
-        cure: "安奉天上聖母光明燈，朔望至宮廟敬香添油香，祈求財庫安泰。"
-      },
-      dragon: {
-        name: "生肖 龍 (辰)",
-        badge: "值年坐太歲・劍鋒凶星",
-        star: "本命太歲、劍鋒、伏屍臨宮",
-        impact: "情緒起伏較大、凡事多波折考驗，防金屬刃傷、車行損傷與勞心失眠。",
-        blessing: "「遇變思靜，以退為進。凡事三思而後行，心存善念自有吉神暗中護庇。」",
-        cure: "必安奉「值年太歲星君燈」、行「祭劍鋒除煞科儀」，佩戴三媽香火袋。"
-      },
-      snake: {
-        name: "生肖 蛇 (巳)",
-        badge: "天喜吉星・太陽高照",
-        star: "太陽、天喜吉星入垣",
-        impact: "逢凶化吉之吉年，利於婚嫁添丁、事業開拓；惟須防得意忘形致酒色之災。",
-        blessing: "「靈蛇化龍騰萬里，吉慶盈門喜事多。常念聖母慈悲念，福澤綿長蔭薜蘿。」",
-        cure: "安奉文昌功名燈，行善布施回饋地方，廣植福田。"
-      },
-      horse: {
-        name: "生肖 馬 (午)",
-        badge: "逢喪門災煞・家宅宜靜",
-        star: "喪門星、地喪星入宮",
-        impact: "家宅長輩健康宜加留意，少探病送喪，避免涉足陰晦場域。",
-        blessing: "「孝悌齊家神明鑒，寸心安處即蓬萊。天后聖母垂慈蔭，解化凶星福祿來。」",
-        cure: "行正統「白米米卦收驚科儀」，安奉光明燈以安元神身心。"
-      },
-      goat: {
-        name: "生肖 羊 (未)",
-        badge: "紫微龍德・吉星照耀",
-        star: "紫微高照、龍德保泰",
-        impact: "貴人星高拱，謀事多遂，逢凶化吉；惟小人暗中眼紅，宜低調行事。",
-        blessing: "「三陽開泰紫雲生，萬里鵬程任縱橫。常懷感恩修仁德，福祿壽全慶大平。」",
-        cure: "至宮廟天井古鐘前祈福叩鐘，安奉天上聖母光明燈以固吉運。"
-      },
-      monkey: {
-        name: "生肖 猴 (申)",
-        badge: "逢五鬼官符・口舌糾葛",
-        star: "五鬼星、官符星入命",
-        impact: "小人陷害、背後中傷、破耗財帛或受朋友牽連，合夥買賣需謹慎定約。",
-        blessing: "「靈猴省思察秋毫，五鬼侵凌莫動搖。正氣常存魔自退，三媽庇佑步青霄。」",
-        cure: "行正統「祭化五鬼制官符道法科儀」，登記疏文驅散陰邪。"
-      },
-      rooster: {
-        name: "生肖 雞 (酉)",
-        badge: "六合歲合・微防小耗",
-        star: "歲合吉星，微逢小耗",
-        impact: "與歲支相合，人際人脈蓬勃，合作機緣多；但有微耗花費，宜節制預算。",
-        blessing: "「金雞報曉喜臨門，和氣致祥百事純。但得勤儉修身道，自然財福永臨門。」",
-        cure: "安奉文昌功名燈，至第二市場走讀香路兌換奉茶券定性。"
-      },
-      dog: {
-        name: "生肖 狗 (戌)",
-        badge: "逢歲破大耗・正沖太歲",
-        star: "歲破凶星、大耗星正照",
-        impact: "運程波動劇烈，易有突發破耗、親友反目或事業轉折，動輒得咎，忌動土投機。",
-        blessing: "「歲破臨門休懼怕，修心向善可移山。萬春開基三媽在，力挽狂瀾保得安。」",
-        cure: "必安奉「值年太歲星君斗燈」、行「大解厄法會」並請過爐香火隨身。"
-      },
-      pig: {
-        name: "生肖 豬 (亥)",
-        badge: "福星紅鸞・吉凶參半",
-        star: "紅鸞星動、微逢暴敗",
-        impact: "單身者良緣將至、感情甜蜜，但在職場與投資上需防小人合謀坑騙。",
-        blessing: "「紅鸞結綵喜洋洋，福宿相隨瑞氣長。守正不阿遵法度，前程錦繡姓名香。」",
-        cure: "安奉天上聖母光明燈，祈求良緣得成、平安納吉。"
-      }
-    };
-
-    function calcZodiacStar() {
-      const zSelect = document.getElementById('zodiacSelect');
-      const cSelect = document.getElementById('zodiacConcern');
-      if (!zSelect) return;
-      const val = zSelect.value;
-      const data = ZODIAC_STAR_DATA[val] || ZODIAC_STAR_DATA['dragon'];
-      
-      const titleElem = document.getElementById('zodiacResultName');
-      const badgeElem = document.getElementById('zodiacResultBadge');
-      const detailElem = document.getElementById('zodiacResultDetail');
-
-      if (titleElem) titleElem.innerText = `【${data.name}】歲煞排盤開示`;
-      if (badgeElem) badgeElem.innerText = data.badge;
-
-      let concernTip = "";
-      if (cSelect) {
-        if (cSelect.value === 'career') concernTip = "<p style='margin:4px 0; color:#1890FF;'><strong>💼 事業提點：</strong>宜堅守本分、慎選夥伴，勿急功近利以防陷入合約紛爭。</p>";
-        else if (cSelect.value === 'health') concernTip = "<p style='margin:4px 0; color:#FA8C16;'><strong>🩺 身體健康：</strong>注意起居作息，飲食宜清淡，行車切勿貪快搶道。</p>";
-        else if (cSelect.value === 'money') concernTip = "<p style='margin:4px 0; color:#52C41A;'><strong>💰 財運指引：</strong>財庫宜守不宜冒進，遠離高風險投機，多行善布施積福。</p>";
-      }
-
-      if (detailElem) {
-        detailElem.innerHTML = `
-          <p style="margin:4px 0;"><strong>⚠️ 沖犯星煞：</strong>${data.star}</p>
-          <p style="margin:4px 0;"><strong>⚡ 歲煞影響：</strong>${data.impact}</p>
-          ${concernTip}
-          <p style="margin:4px 0; color:#8C5B32;"><strong>✨ 開基湄洲三媽聖示：</strong>${data.blessing}</p>
-          <div style="background:#FFFBE6; border-left:3px solid #FAAD14; padding:6px 10px; border-radius:4px; margin-top:8px; font-size:0.78rem;">
-            <strong>🪔 建議化解科儀：</strong>${data.cure}
-          </div>
-        `;
-      }
-    }
-
-    function handleZodiacRegister() {
-      const zSelect = document.getElementById('zodiacSelect');
-      const val = zSelect ? zSelect.value : 'dragon';
-      const data = ZODIAC_STAR_DATA[val] || ZODIAC_STAR_DATA['dragon'];
-      alert(`🏮 感謝信士誠心！已為您記錄【${data.name}】祭解祈福疏文意向！\n宮廟執事道長將於近期科儀朔望代信士呈稟湄洲媽祖消災解厄！`);
-      closeLbModal('zodiacModal');
-    }
-
-    // ==============================================
-    // 宮廟特色：線上點燈與虛擬元辰燈房互動邏輯 (Lighting & Virtual Light Room)
+    // 宮廟特色：線上點燈登記 (Lighting Registration)
     // ==============================================
     let currentSelectedLight = { key: 'guangming', title: '✨ 天上聖母光明燈', price: 600 };
-    let virtualRoomState = { days: 1, merit: 88, name: '王信士', type: '✨ 天上聖母光明燈', wish: '闔家身體安康，萬事逢春吉祥' };
-
-    function switchLightingTab(tab) {
-      const regView = document.getElementById('lightingTabRegister');
-      const roomView = document.getElementById('lightingTabRoom');
-      const regBtn = document.getElementById('tabLightRegisterBtn');
-      const roomBtn = document.getElementById('tabLightRoomBtn');
-      if (!regView || !roomView) return;
-
-      if (tab === 'register') {
-        regView.style.display = 'block';
-        roomView.style.display = 'none';
-        if (regBtn) { regBtn.style.background = '#FFF'; regBtn.style.color = '#A62824'; regBtn.style.boxShadow = '0 1px 4px rgba(0,0,0,0.08)'; }
-        if (roomBtn) { roomBtn.style.background = 'transparent'; roomBtn.style.color = '#8C5B32'; roomBtn.style.boxShadow = 'none'; }
-      } else {
-        regView.style.display = 'none';
-        roomView.style.display = 'block';
-        if (roomBtn) { roomBtn.style.background = '#FFF'; roomBtn.style.color = '#A62824'; roomBtn.style.boxShadow = '0 1px 4px rgba(0,0,0,0.08)'; }
-        if (regBtn) { regBtn.style.background = 'transparent'; regBtn.style.color = '#8C5B32'; regBtn.style.boxShadow = 'none'; }
-      }
-    }
-
     function selectLightType(key, title, price) {
       currentSelectedLight = { key, title, price };
       document.querySelectorAll('.light-type-opt').forEach(el => {
@@ -7992,275 +6198,8 @@
         if (btn) { btn.disabled = false; btn.innerText = '送出點燈登記'; }
       }
 
-      virtualRoomState.name = name;
-      virtualRoomState.type = currentSelectedLight.title;
-      virtualRoomState.wish = wish;
-      virtualRoomState.days = 1;
-      virtualRoomState.merit = 100;
-
-      // 更新虛擬燈房視圖
-      document.getElementById('roomDonorName').innerText = `${name} 之元辰燈`;
-      document.getElementById('roomLightType').innerText = `${currentSelectedLight.title}・常年供奉`;
-      document.getElementById('roomWishText').innerText = `願望：「${wish}」`;
-      document.getElementById('roomLightDays').innerText = virtualRoomState.days;
-      document.getElementById('roomMeritCount').innerText = virtualRoomState.merit;
-
       alert(`已收到「${name}」的${currentSelectedLight.title}登記。\n登記編號：${result.registration_no}\n\n廟方確認後，請至廟方服務台或依廟方指示完成繳費；本頁不收取任何款項。`);
-      switchLightingTab('room');
-    }
-
-    let lightStreak = 3;
-
-    function addLightOil() {
-      virtualRoomState.merit += 5;
-      lightStreak = Math.min(7, lightStreak + 1);
-      
-      const countElem = document.getElementById('roomMeritCount');
-      if (countElem) countElem.innerText = virtualRoomState.merit;
-
-      const streakDayElem = document.getElementById('streakDayCount');
-      if (streakDayElem) streakDayElem.innerText = lightStreak;
-
-      const streakBar = document.getElementById('streakBar');
-      if (streakBar) streakBar.style.width = `${Math.round((lightStreak / 7) * 100)}%`;
-
-      const aura = document.getElementById('virtualLightAura');
-      if (aura) {
-        aura.style.transform = 'translate(-50%, -50%) scale(1.35)';
-        setTimeout(() => {
-          aura.style.transform = 'translate(-50%, -50%) scale(1)';
-        }, 300);
-      }
-      playCypressWoodSound();
-      
-      if (lightStreak === 7) {
-        alert('🎉 恭喜善信！已達成連續 7 天誠心添油香！\n已為您解鎖【開基媽祖七星護體光環】，常保元辰光彩、災厄不侵！');
-      } else {
-        alert(`💧 感謝信士虔誠添油香！功德值 +5！\n連續添油已累積 ${lightStreak}/7 天，再堅持 ${7 - lightStreak} 天即可解鎖七星護體大功德！`);
-      }
-    }
-
-    function buyGlazeOil() {
-      playCypressWoodSound();
-      virtualRoomState.merit += 50;
-      lightStreak = 7;
-      
-      const countElem = document.getElementById('roomMeritCount');
-      if (countElem) countElem.innerText = virtualRoomState.merit;
-
-      const streakDayElem = document.getElementById('streakDayCount');
-      if (streakDayElem) streakDayElem.innerText = lightStreak;
-
-      const streakBar = document.getElementById('streakBar');
-      if (streakBar) streakBar.style.width = '100%';
-
-      const aura = document.getElementById('virtualLightAura');
-      if (aura) {
-        aura.style.background = 'radial-gradient(circle, rgba(179,127,235,0.8) 0%, rgba(114,46,209,0) 70%)';
-        aura.style.transform = 'translate(-50%, -50%) scale(1.5)';
-        setTimeout(() => {
-          aura.style.transform = 'translate(-50%, -50%) scale(1)';
-        }, 400);
-      }
-
-      alert('【示範流程】已顯示七寶琉璃燈的升級效果。\n\n尚未串接 LINE Pay，未實際付款。');
-    }
-
-    // ==============================================
-    // 宮廟特色：白米收驚安魂儀軌互動 (White Rice Exorcism Ritual)
-    // ==============================================
-    let shoujingHolding = false;
-
-    function triggerShoujingHold() {
-      const bowl = document.getElementById('shoujingRiceBowl');
-      const text = document.getElementById('shoujingStatusText');
-      if (bowl) bowl.style.transform = 'scale(1.18)';
-      if (text) text.innerText = '靜心持念開基三媽... 魂魄安穩！';
-      playCypressWoodSound();
-      setTimeout(() => {
-        if (bowl) bowl.style.transform = 'scale(1)';
-      }, 300);
-    }
-
-    function startShoujingRitual() {
-      const btn = document.getElementById('shoujingStartBtn');
-      const text = document.getElementById('shoujingStatusText');
-      const aura = document.getElementById('shoujingRiceAura');
-      if (btn) { btn.disabled = true; btn.innerText = '🕊️ 焚香誦咒收煞中（請屏息凝神）...'; }
-      if (text) text.innerText = '誦咒：「天清地寧，三魂歸體，七魄守形」...';
-      if (aura) aura.style.background = 'radial-gradient(circle, rgba(255,215,0,0.6) 0%, rgba(201,164,92,0) 70%)';
-
-      playCypressWoodSound();
-      setTimeout(() => { playCypressWoodSound(); }, 600);
-      setTimeout(() => { playCypressWoodSound(); }, 1200);
-
-      setTimeout(() => {
-        document.getElementById('shoujingStep1').style.display = 'none';
-        document.getElementById('shoujingStep2').style.display = 'block';
-        if (btn) { btn.disabled = false; btn.innerText = '🕊️ 啟動白米收驚・焚香誦咒安神'; }
-      }, 1800);
-    }
-
-    function resetShoujingView() {
-      document.getElementById('shoujingStep1').style.display = 'block';
-      document.getElementById('shoujingStep2').style.display = 'none';
-      const text = document.getElementById('shoujingStatusText');
-      if (text) text.innerText = '點擊上方米盤，長按 3 秒靜心凝神';
-      const aura = document.getElementById('shoujingRiceAura');
-      if (aura) aura.style.background = 'radial-gradient(circle, rgba(198,143,66,0.18) 0%, rgba(198,143,66,0) 70%)';
-    }
-
-    // ==============================================
-    // 宮廟特色：新車預約淨車消煞邏輯 (Jingche Logic)
-    // ==============================================
-    function submitJingcheOrder() {
-      const owner = document.getElementById('jingcheOwner')?.value || '車主信士';
-      const plate = document.getElementById('jingchePlate')?.value || 'BMQ-1721';
-      const date = document.getElementById('jingcheDate')?.value || '近期良辰吉日';
-      
-      playCypressWoodSound();
-      alert(`🚗 感謝信士！已為愛車【${plate}】（車主：${owner}）登記開基三媽淨車消煞科儀！\n\n預約良辰：${date}\n廟方法師將於約定時辰於廟埕等候，法師不收紅包，隨喜添油香保行車大吉！\n已為您同步發放「開基媽祖行車數位平安護身符」！`);
-      closeLbModal('jingcheModal');
-    }
-
-    // ==============================================
-    // 宮廟特色：求子換花與拜契做義子邏輯 (Huanhua & Baiqi Logic)
-    // ==============================================
-    function switchHuanhuaTab(tab) {
-      const tab1 = document.getElementById('huanhuaTab1');
-      const tab2 = document.getElementById('huanhuaTab2');
-      const btn1 = document.getElementById('tabHuanhuaBtn');
-      const btn2 = document.getElementById('tabBaiqiBtn');
-      if (!tab1 || !tab2) return;
-
-      if (tab === 'huanhua') {
-        tab1.style.display = 'block';
-        tab2.style.display = 'none';
-        if (btn1) { btn1.style.background = '#FFF'; btn1.style.color = '#A62824'; btn1.style.boxShadow = '0 1px 4px rgba(0,0,0,0.08)'; }
-        if (btn2) { btn2.style.background = 'transparent'; btn2.style.color = '#8C5B32'; btn2.style.boxShadow = 'none'; }
-      } else {
-        tab1.style.display = 'none';
-        tab2.style.display = 'block';
-        if (btn2) { btn2.style.background = '#FFF'; btn2.style.color = '#A62824'; btn2.style.boxShadow = '0 1px 4px rgba(0,0,0,0.08)'; }
-        if (btn1) { btn1.style.background = 'transparent'; btn1.style.color = '#8C5B32'; btn1.style.boxShadow = 'none'; }
-      }
-    }
-
-    function submitHuanhuaPrayer() {
-      const couple = document.getElementById('huanhuaCouple')?.value || '善信夫婦';
-      const target = document.getElementById('huanhuaTarget')?.value;
-      const flowerDesc = target === 'white' ? '換白花（祈求得男）' : (target === 'red' ? '換紅花（祈求千金）' : '栽花養欉（護胎平安）');
-      
-      playCypressWoodSound();
-      alert(`🌸 註生娘娘聖恩護庇！已為善信【${couple}】敬備【${flowerDesc}】祈福文疏！\n\n請依儀軌偕同另一半攜鮮花一對臨廟敬拜，擲筊確認神意，祝早生貴子、闔家歡欣！`);
-      closeLbModal('huanhuaModal');
-    }
-
-    function submitBaiqiOrder() {
-      const child = document.getElementById('baiqiChildName')?.value || '陳小信士';
-      const godSelect = document.getElementById('baiqiGod');
-      const godName = godSelect ? godSelect.options[godSelect.selectedIndex].text : '湄洲開基媽祖';
-
-      playCypressWoodSound();
-      alert(`👑 恭賀神緣結締！已為【${child}】向【${godName}】呈稟認契請示！\n\n已生成「神明契子女榮譽文疏」，長伴孩子平安長大、智慧通達！每年神明聖誕本宮將發送祝壽香訊通知！`);
-      closeLbModal('huanhuaModal');
-    }
-
-    // ==============================================
-    // 宮廟特色：四季公籤（士農工商）切換邏輯 (Siji Logic)
-    // ==============================================
-    const SIJI_DATA = {
-      shi: {
-        title: "【士運・公籤】甲申籤",
-        badge: "中吉・守成待時",
-        poem: "只恐前途明有變<br>勸君作急可宜先<br>且守長江無大事<br>命逢太白守身邊",
-        interpret: "當前局勢表面平靜，但暗潮湧動。考生、公職與職場進階者，切莫急功近利更換跑道，宜守穩本分，待吉星太白金星護持，自能逢凶化吉安然過關。",
-        tip: "穩紮根基，靜待良機，不爭一時之長短，終成大器。"
-      },
-      nong: {
-        title: "【農運・公籤】癸丑籤",
-        badge: "平平・深藏待發",
-        poem: "須知進退總虛言<br>看看發暗未必全<br>珠玉深藏還未變<br>心中但得枉徒然",
-        interpret: "農業生產、生物科技與產銷鏈宜防天候波動與產銷失衡。目前是休養生息、蓄積潛力的階段，不宜盲目擴張產能，沉著應變即是最佳策略。",
-        tip: "靜觀四時之變，蓄水養田，時至自然開花結果。"
-      },
-      gong: {
-        title: "【工運・公籤】壬寅籤",
-        badge: "大吉・點鐵成金",
-        poem: "佛前發誓無異心<br>且看前途得好音<br>此物原來本是鐵<br>也能變化得成金",
-        interpret: "製造業、研發工藝、工程營造與高科技技術業迎來突破年！只要堅定目標不三心二意，過去付出的汗水與基礎投資，將迎來轉化獲利與質的飛躍。",
-        tip: "心無旁騖精益求精，千錘百鍊終能百煉成鋼。"
-      },
-      shang: {
-        title: "【商運・公籤】己巳籤",
-        badge: "吉利・風平浪靜",
-        poem: "欲去長江水闊茫<br>行船把定未遭風<br>戶內用心再作福<br>看看魚水得相逢",
-        interpret: "商業貿易、零售開店與合夥投資大有可為！雖然市場競爭浩大如長江之水，但只要守正合規、控管風險，必能如魚得水，迎來豐厚利潤與貴人提攜。",
-        tip: "誠信立足大墩街，利人利己，財源滾滾茂盛。"
-      },
-      ren: {
-        title: "【人口家宅・公籤】辛卯籤",
-        badge: "逢吉・月出光輝",
-        poem: "客到前途多得利<br>君爾何故兩相疑<br>雖是中間逢進退<br>月出光輝得運時",
-        interpret: "家宅人口安泰吉祥！若有家庭猜疑或暫時紛擾，只要開誠布公相互體諒，如同雲開月明，家和萬事興，老少平安吉祥。",
-        tip: "家和百福生，慈悲善念便是最好的鎮宅之寶。"
-      }
-    };
-
-    function switchSiji(key) {
-      const data = SIJI_DATA[key];
-      if (!data) return;
-
-      document.querySelectorAll('.siji-btn').forEach(btn => {
-        btn.style.background = '#FFF';
-        btn.style.color = '#666';
-        btn.style.borderColor = '#ECE7E1';
-      });
-
-      const activeBtn = document.getElementById(`sijiBtn_${key}`);
-      if (activeBtn) {
-        activeBtn.style.background = '#FFF9EE';
-        activeBtn.style.color = '#8C5B32';
-        activeBtn.style.borderColor = '#C68F42';
-      }
-
-      document.getElementById('sijiTitle').innerText = data.title;
-      document.getElementById('sijiBadge').innerText = data.badge;
-      document.getElementById('sijiPoem').innerHTML = data.poem;
-      document.getElementById('sijiInterpret').innerHTML = `
-        <p style="margin:3px 0;"><strong>📖 白話詳解：</strong>${data.interpret}</p>
-        <p style="margin:3px 0; color:#8C5B32;"><strong>✨ 開基三媽提點：</strong>${data.tip}</p>
-      `;
-      playCypressWoodSound();
-    }
-
-    // ==============================================
-    // 宮廟特色：普施愛心轉贈認捐邏輯 (Charity Logic)
-    // ==============================================
-    function submitCharityDonation() {
-      const donor = document.getElementById('charityDonor')?.value || '善信大名';
-      const item = document.getElementById('charityItem');
-      const itemText = item ? item.options[item.selectedIndex].text : '愛心贊普箱';
-      const org = document.getElementById('charityOrg');
-      const orgText = org ? org.options[org.selectedIndex].text : '弱勢機構';
-
-      playCypressWoodSound();
-      demoPaymentNotice(`愛心認捐（${itemText} → ${orgText}）`);
-      closeLbModal('charityModal');
-    }
-
-    // ==============================================
-    // 宮廟特色：天后文教盃書法繪畫比賽登記 (Contest Logic)
-    // ==============================================
-    function submitContestRegistration() {
-      const student = document.getElementById('contestStudent')?.value || '學生姓名';
-      const school = document.getElementById('contestSchool')?.value || '學校名稱';
-      const category = document.getElementById('contestCategory')?.value === 'calligraphy' ? '書法組' : '繪畫組';
-      const regId = 'WC-' + Math.floor(100000 + Math.random() * 900000);
-
-      playCypressWoodSound();
-      alert(`🎉 恭喜【${student}】（${school}）報名成功！\n\n參賽組別：${category}\n報名准考序號：【${regId}】\n\n系統已將參賽須知與初選報到卡發送至您的 LINE 帳號，請於比賽當日憑此序號至宮廟現場報到領取專用紙張！`);
-      closeLbModal('contestModal');
+      closeLbModal('lightingModal');
     }
 
     // ==============================================
@@ -8309,9 +6248,9 @@
 
     // LINE Bye 頂部資訊跑馬燈：只放服務說明，不放未經證實的人數或催促用語
     const LIVE_PRAYER_MSGS = [
-      "🪔 線上點燈：點燈與捐獻款項 100% 歸宮廟（示範流程）",
+      "🪔 線上點燈登記：只登記、不收款，廟方確認後依指示繳費",
       "💬 有參拜問題？直接在聊天室問 AI 智慧廟公",
-      "🗺️ 參拜足跡：走訪周邊宮廟，打卡收集足跡",
+      "🏮 藍興之謎：從萬春宮出發的舊城尋寶",
       "🙏 參拜小提醒：先稟報姓名、生辰與住址，再說明所求",
       "📅 法會與活動時間，請以廟方官方公告為準"
     ];
@@ -9312,11 +7251,6 @@
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       }
     }
-    // 所有付款、認捐與贊助入口共用：原型尚未串接金流，明確告知未實際付款。
-    function demoPaymentNotice(item) {
-      alert(`【示範流程】${item}\n\n本 App 為提案原型，尚未串接 LINE Pay，未實際付款，也不會代收任何款項。`);
-    }
-
     // 重置回到第一幕搖籤
     function handleResetToShake() {
       consecutiveSheng = 0;
@@ -9487,10 +7421,10 @@
       }
     }
 
-    // 初始化地理位置與周邊宮廟偵測
+    // 初始化解謎路線（萬春宮）
     setTimeout(() => { 
       updateGlobalFootprintCounts(); 
-      triggerGeoLocate(false); 
+      rebuildDynamicRoutes(24.1432, 120.6806); 
       if (typeof google !== 'undefined' && google.maps) {
         isGoogleMapsLoaded = true;
       }

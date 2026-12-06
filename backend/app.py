@@ -214,10 +214,10 @@ TEMPLE_SERVICE_PROMPT = """你是「靈籤入微 - 智慧宮廟線上服務處�
 
 3. 【智慧宮廟線上服務與近期活動】：
    - 📿【湄洲媽靈籤（六十甲子靈籤）】：誠心搖筒、三聖筊請示神意，並提供 AI 深度客觀解籤（ https://liff.line.me/2011668576-3Qay1nBv?page=divination ）。
-   - 🏮【祈安點燈專區】：提供文昌光明燈、元辰斗燈、祈安燭火線上祈福與文教公益（ https://liff.line.me/2011668576-3Qay1nBv?page=lighting ）。
+   - 🏮【祈安點燈專區】：線上登記光明燈、太歲燈、文昌燈與發財燈，只登記、不收款，廟方確認後依指示繳費（ https://liff.line.me/2011668576-3Qay1nBv?page=lighting ）。
    - 🧘【正念冥想・檀木佛珠】：3D 立體斜角檀木佛珠，金光呼吸引導、捻珠積福、沉澱心靈（ https://liff.line.me/2011668576-3Qay1nBv?page=meditation ）。
    - 🏮【藍興之謎・尋找遺失的寶物】：以純手機取代遊戲後易被丟棄的紙本題盒與一次性道具，串聯萬春宮、青草街、第二市場與舊城商圈；通關後可依當期活動規則領取《藍興之謎》通關限定版聖筊擺飾，把故事中的寶物帶回家；擺飾底座內建 NFC，手機靠近即可再次開啟 LINEBYE（ https://liff.line.me/2011668576-3Qay1nBv?page=routes ）。
-   - 🌾【信眾中心（白米收驚與生肖歲煞）】：安撫心神不寧、查詢流年太歲與歲煞制化指南（ https://liff.line.me/2011668576-3Qay1nBv?page=profile ）。
+   - 📅【活動與法會】：年度法會與神佛聖誕吉期，實際日期以廟方公告為準（ https://liff.line.me/2011668576-3Qay1nBv?page=events ）。
 
 【回覆規範】：
 - 稱呼用戶為「信士」或「您」。
@@ -377,14 +377,14 @@ def identify_quick_intent(user_text: str) -> str:
             "🏮【智慧宮廟線上服務處・當前五大活動與服務】：\n\n"
             "1. 📿【湄洲媽靈籤】：搖筒請示六十甲子靈籤與 AI 深度客觀解籤\n"
             "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=divination\n\n"
-            "2. 🏮【祈安點燈專區】：文昌光明、元辰祿位祈福與公益認捐\n"
+            "2. 🏮【祈安點燈】：線上登記光明燈、太歲燈、文昌燈，只登記、不收款\n"
             "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=lighting\n\n"
             "3. 🧘【正念冥想・檀木佛珠】：3D 金光呼吸定心捻珠、累積每日功德\n"
             "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=meditation\n\n"
             "4. 🏮【藍興之謎】：萬春宮、地方歷史與舊城商圈尋寶，通關可依活動規則領取限定版聖筊擺飾\n"
             "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=routes\n\n"
-            "5. 🌾【信眾中心（收驚與歲煞）】：白米收驚安魂與生肖流年太歲制化指南\n"
-            "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=profile\n\n"
+            "5. 📅【活動與法會】：年度法會與神佛聖誕吉期\n"
+            "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=events\n\n"
             "信士可直接點擊上方連結或下方圖文選單隨時體驗！"
         )
 
@@ -395,9 +395,9 @@ def identify_quick_intent(user_text: str) -> str:
             "本線上服務處隨時為信士提供五大文化服務：\n"
             "1. 📿【湄洲媽靈籤】：六十甲子靈籤與 AI 深度解籤\n"
             "2. 🧘【正念冥想】：3D 斜角立體檀木捻珠與呼吸定心\n"
-            "3. 🏮【祈安點燈】：文昌光明、元辰祈安與功德祿位\n"
+            "3. 🏮【祈安點燈】：線上登記，廟方確認後依指示繳費\n"
             "4. 🏮【藍興之謎】：尋找遺失的寶物，走進萬春宮與舊城商圈，通關收藏限定版聖筊擺飾\n"
-            "5. 🌾【白米收驚與生肖歲煞】：安魂定神與流年太歲制化諮詢\n\n"
+            "5. 📅【活動與法會】：年度法會與神佛聖誕吉期\n\n"
             "請問今日有什麼事項需要為您向神明指引或查詢嗎？"
         )
 
@@ -414,18 +414,16 @@ def identify_quick_intent(user_text: str) -> str:
     if any(k in t for k in ["祈安點燈", "點燈", "光明燈", "文昌燈", "太歲燈", "元辰燈"]):
         return (
             "🏮【祈安點燈專區】：\n\n"
-            "供奉殿前宮燈斗燈與元辰燭火，祈求文昌智慧、財運亨通、闔家平安。\n\n"
-            "👉 點此開啟線上點燈專區：\n"
+            "可線上登記光明燈、太歲燈、文昌燈與發財燈。線上只登記、不收款，廟方確認後請依指示完成繳費。\n\n"
+            "👉 點此開啟線上點燈登記：\n"
             "https://liff.line.me/2011668576-3Qay1nBv?page=lighting"
         )
 
-    # 7. 收驚與生肖歲煞
+    # 7. 收驚與祭解：線上不提供，請洽廟方
     if any(k in t for k in ["收驚", "白米收驚", "生肖歲煞", "太歲", "犯太歲", "沖煞", "心神不寧", "避邪"]):
         return (
-            "🌾【信眾中心・白米收驚與生肖歲煞】：\n\n"
-            "若近日感到心神不寧、睡眠難安，可透過白米收驚指引安魂定魄；亦可查詢流年犯太歲之生肖歲煞化解之道。\n\n"
-            "👉 點此前往信眾中心：\n"
-            "https://liff.line.me/2011668576-3Qay1nBv?page=profile"
+            "信士您好，本線上服務處不提供線上收驚或祭解。\n\n"
+            "若近日心神不寧、睡眠難安，請先好好休息，必要時請教醫師；如需宮廟科儀，請親洽萬春宮服務台詢問。"
         )
 
     # 8. 意圖偵測：求籤 / 抽籤 / 擲筊 (且非已抽到之籤詩)
@@ -490,14 +488,14 @@ def get_casual_fallback(user_text: str) -> str:
             "🏮【智慧宮廟線上服務處・當前五大活動與服務】：\n\n"
             "1. 📿【湄洲媽靈籤】：線上搖筒抽六十甲子靈籤與 AI 深度客觀解籤\n"
             "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=divination\n\n"
-            "2. 🏮【祈安點燈】：文昌光明、元辰斗燈線上祈福與公益認捐\n"
+            "2. 🏮【祈安點燈】：線上登記光明燈、太歲燈、文昌燈，只登記、不收款\n"
             "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=lighting\n\n"
             "3. 🧘【正念冥想】：3D 檀木佛珠金光呼吸引導、定心積福\n"
             "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=meditation\n\n"
             "4. 🏮【藍興之謎】：萬春宮實境城市尋寶，通關可依活動規則領取限定版聖筊擺飾\n"
             "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=routes\n\n"
-            "5. 🌾【信眾中心】：白米收驚安魂與生肖流年太歲制化指南\n"
-            "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=profile\n\n"
+            "5. 📅【活動與法會】：年度法會與神佛聖誕吉期\n"
+            "   👉 https://liff.line.me/2011668576-3Qay1nBv?page=events\n\n"
             "信士可直接點擊上方連結或下方圖文選單隨時體驗！"
         )
     # 4. 求籤 / 籤詩 / 解籤 / 運勢
@@ -993,9 +991,6 @@ async def api_touch_checkin(request: Request, background_tasks: BackgroundTasks)
             "繼光街徒步區",
             "萬春宮大殿（功德圓滿）",
         ],
-        "oldtown": ["大墩福德祠", "第二市場六角樓", "中區輔天宮"],
-        "rainroute": ["開基天后古壇", "柳川水神福德祠", "綠川親水福德爺"],
-        "sevenmazu": ["天后聖母大殿", "台中火車站舊站", "彰化南瑤宮分靈站"],
     }
     names = ROUTE_NAMES.get(route_id)
     if not names:
