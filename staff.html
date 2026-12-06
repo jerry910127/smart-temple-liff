@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>萬春宮 廟務工作頁</title>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --ink: #2A1513; --muted: #6B5A50; --paper: #F7F1E6; --card: #FFFCF5; --line: #E3D5BD;
+      --red: #A62824; --red-dark: #7E1D1A; --gold: #C68F42; --ok: #1B6B45;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-size: 20px; line-height: 1.5; }
+    header { background: var(--red); color: #FFF; padding: 16px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 5; }
+    header h1 { font-size: 22px; margin: 0; flex: 1; }
+    header button { background: rgba(255,255,255,.15); color: #FFF; border: 0; border-radius: 10px; font-size: 18px; padding: 8px 14px; }
+    main { padding: 20px; max-width: 640px; margin: 0 auto; }
+    .hello { font-size: 22px; margin: 4px 0 20px; }
+    .big { display: block; width: 100%; border: 0; border-radius: 16px; padding: 22px 20px; margin-bottom: 16px; font-size: 26px; font-weight: 700; text-align: left; color: #FFF; background: var(--red); box-shadow: 0 3px 0 var(--red-dark); }
+    .big small { display: block; font-size: 18px; font-weight: 400; opacity: .9; margin-top: 4px; }
+    .big.alt { background: #5C381E; box-shadow: 0 3px 0 #3E2513; }
+    .big.gold { background: var(--gold); box-shadow: 0 3px 0 #8C5B32; color: #2A1513; }
+    .big.plain { background: var(--card); color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+    .card { background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    .card .name { font-size: 26px; font-weight: 700; }
+    .card .meta { color: var(--muted); font-size: 18px; }
+    .card .act { margin: 14px 0 0; padding: 18px; font-size: 24px; text-align: center; }
+    .badge { display: inline-block; font-size: 16px; padding: 2px 10px; border-radius: 999px; background: #EADFCB; color: var(--ink); vertical-align: middle; }
+    input, select { width: 100%; font-size: 24px; padding: 14px; border: 2px solid var(--line); border-radius: 12px; background: #FFF; color: var(--ink); margin-bottom: 14px; font-family: inherit; }
+    label { display: block; font-size: 18px; color: var(--muted); margin-bottom: 4px; }
+    .code { font-size: 22px; word-break: break-all; background: #FFF; border: 2px dashed var(--gold); border-radius: 12px; padding: 14px; user-select: all; }
+    .empty { text-align: center; color: var(--muted); padding: 40px 0; }
+    .msg { padding: 14px 16px; border-radius: 12px; margin-bottom: 14px; font-size: 20px; }
+    .msg.err { background: #FDECEA; color: #8A1C17; }
+    .msg.ok { background: #E7F4EC; color: var(--ok); }
+    #toast { position: fixed; left: 12px; right: 12px; bottom: 16px; background: var(--ink); color: #FFF; border-radius: 14px; padding: 16px 18px; font-size: 21px; display: none; align-items: center; gap: 12px; z-index: 10; }
+    #toast span { flex: 1; }
+    #toast button { background: var(--gold); color: var(--ink); border: 0; border-radius: 10px; padding: 10px 18px; font-size: 20px; font-weight: 700; }
+    .hidden { display: none !important; }
+    #printArea { display: none; }
+
+    @media print {
+      @page { size: A4; margin: 15mm; }
+      body { background: #FFF; font-size: 14pt; }
+      header, main, #toast { display: none !important; }
+      #printArea { display: block; }
+      .roster { page-break-after: always; }
+      .roster:last-child { page-break-after: auto; }
+      .roster h2 { text-align: center; font-size: 20pt; margin: 0 0 4mm; }
+      .roster h3 { text-align: center; font-size: 15pt; margin: 0 0 6mm; font-weight: 400; }
+      .roster table { width: 100%; border-collapse: collapse; }
+      .roster th, .roster td { border: 1px solid #000; padding: 2.5mm 2mm; text-align: left; font-size: 12pt; }
+      .petition { page-break-after: always; height: 260mm; display: flex; justify-content: center; }
+      .petition:last-child { page-break-after: auto; }
+      .petition .text { writing-mode: vertical-rl; font-family: "DFKai-SB", "BiauKai", "標楷體", serif; font-size: 22pt; line-height: 2.2; letter-spacing: .15em; white-space: pre-wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <button id="backBtn" class="hidden" onclick="showHome()">‹ 返回</button>
+    <h1 id="title">萬春宮 廟務工作頁</h1>
+  </header>
+  <main>
+    <div id="viewLoading" class="empty">載入中，請稍候…</div>
+
+    <!-- 不是工作人員 -->
+    <div id="viewNotStaff" class="hidden">
+      <p class="hello">您還沒有使用這個頁面的權限。</p>
+      <p>請把下面這段代碼交給廟方管理員，加入試算表的「工作人員」名單後，再重新打開這個頁面。</p>
+      <div class="code" id="myLineId"></div>
+      <button class="big plain" style="margin-top:16px" onclick="copyLineId()">複製代碼</button>
+    </div>
+
+    <!-- 首頁 -->
+    <div id="viewHome" class="hidden">
+      <p class="hello" id="hello"></p>
+      <button class="big" onclick="showList('待確認')">確認收款<small>信眾線上登記、到廟繳費後按這裡</small></button>
+      <button class="big alt" onclick="showList('已收款')">確認安燈<small>燈已安好後按這裡</small></button>
+      <button class="big gold" onclick="showRedeem()">擺飾兌換<small>輸入信眾手機上的 6 碼兌換碼</small></button>
+      <button class="big plain" onclick="showPrint()">列印名冊／疏文</button>
+    </div>
+
+    <!-- 點燈清單 -->
+    <div id="viewList" class="hidden">
+      <input id="listSearch" placeholder="搜尋姓名或登記編號" oninput="renderList()">
+      <div id="listBody"></div>
+    </div>
+
+    <!-- 擺飾兌換 -->
+    <div id="viewRedeem" class="hidden">
+      <label for="redeemCode">兌換碼（6 碼）</label>
+      <input id="redeemCode" maxlength="6" autocomplete="off" autocapitalize="off" placeholder="例如 a1b2c3">
+      <button class="big gold" onclick="searchRedeem()">查詢</button>
+      <div id="redeemBody"></div>
+    </div>
+
+    <!-- 列印 -->
+    <div id="viewPrint" class="hidden">
+      <div class="msg ok">手機的 LINE 通常無法直接列印。請用電腦打開廟務工作頁的連結，以 LINE 帳號登入後再列印。</div>
+      <label for="printType">燈種</label>
+      <select id="printType"><option value="">全部燈種</option></select>
+      <label for="printStatus">狀態</label>
+      <select id="printStatus">
+        <option value="已收款">已收款</option>
+        <option value="已安燈">已安燈</option>
+        <option value="待確認">待確認</option>
+        <option value="">全部</option>
+      </select>
+      <label for="printSince">登記日期（從）</label>
+      <input id="printSince" type="date">
+      <label for="printUntil">登記日期（到）</label>
+      <input id="printUntil" type="date">
+      <div id="printMsg"></div>
+      <button class="big" onclick="printDoc('roster')">列印名冊</button>
+      <button class="big alt" onclick="printDoc('petition')">列印疏文（每人一張）</button>
+    </div>
+  </main>
+
+  <div id="toast"><span id="toastText"></span><button id="toastUndo">復原</button></div>
+  <div id="printArea"></div>
+
+  <script>
+    const BACKEND_API_BASE = "https://smart-temple-liff.onrender.com";
+    const MINI_APP_IDS = {
+      dev: "2011672732-8VId10cb", review: "2011672733-59eN6KAB",
+      published: "2011672734-RX4TBGQf", legacy: "2011668576-3Qay1nBv"
+    };
+    const NEXT_STATUS = { "待確認": "已收款", "已收款": "已安燈" };
+    // 本機預覽：localhost 且帶 ?demo=1 時使用假資料，不連 LINE 與後端
+    const DEMO = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('demo') === '1';
+
+    let staff = null;
+    let listStatus = '待確認';
+    let listItems = [];
+    let toastTimer = null;
+
+    function resolveCurrentLiffId() {
+      const params = new URLSearchParams(location.search);
+      if (params.get('liffId')) return params.get('liffId');
+      const href = location.href;
+      if (href.includes(MINI_APP_IDS.published)) return MINI_APP_IDS.published;
+      if (href.includes(MINI_APP_IDS.review)) return MINI_APP_IDS.review;
+      if (href.includes(MINI_APP_IDS.dev)) return MINI_APP_IDS.dev;
+      return MINI_APP_IDS.legacy;
+    }
+
+    function esc(text) {
+      return String(text ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    async function apiPost(path, body = {}) {
+      if (DEMO) return demoApi(path, body);
+      const response = await fetch(`${BACKEND_API_BASE}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, id_token: liff.getIDToken() })
+      });
+      let data = {};
+      try { data = await response.json(); } catch (e) {}
+      if (!response.ok) {
+        const error = new Error(typeof data.detail === 'string' ? data.detail : `連線錯誤（${response.status}）`);
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    function show(viewId, title) {
+      ['viewLoading', 'viewNotStaff', 'viewHome', 'viewList', 'viewRedeem', 'viewPrint'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+      document.getElementById('title').innerText = title || '萬春宮 廟務工作頁';
+      document.getElementById('backBtn').classList.toggle('hidden', !['viewList', 'viewRedeem', 'viewPrint'].includes(viewId));
+      window.scrollTo(0, 0);
+    }
+
+    function showHome() { show('viewHome'); }
+
+    function showError(container, error) {
+      container.innerHTML = `<div class="msg err">${esc(error.message || '發生錯誤，請稍後再試')}</div>`;
+    }
+
+    function showToast(text, onUndo) {
+      document.getElementById('toastText').innerText = text;
+      const undo = document.getElementById('toastUndo');
+      undo.classList.toggle('hidden', !onUndo);
+      undo.onclick = async () => {
+        hideToast();
+        try { await onUndo(); } catch (e) { alert(e.message); }
+      };
+      document.getElementById('toast').style.display = 'flex';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 10000);
+    }
+
+    function hideToast() { document.getElementById('toast').style.display = 'none'; }
+
+    // ---------- 點燈清單 ----------
+    async function showList(status) {
+      listStatus = status;
+      show('viewList', status === '待確認' ? '確認收款' : '確認安燈');
+      document.getElementById('listSearch').value = '';
+      const body = document.getElementById('listBody');
+      body.innerHTML = '<div class="empty">載入中…</div>';
+      try {
+        listItems = (await apiPost('/api/staff/lighting', { status })).items;
+        renderList();
+      } catch (error) { showError(body, error); }
+    }
+
+    // 信眾填的資料只放進畫面文字（esc），按鈕只帶索引，避免名稱裡的符號被當成程式執行
+    let shownItems = [];
+
+    function renderList() {
+      const keyword = document.getElementById('listSearch').value.trim();
+      shownItems = listItems.filter(i => !keyword || i.name.includes(keyword) || i.registration_no.includes(keyword.toUpperCase()));
+      const next = NEXT_STATUS[listStatus];
+      document.getElementById('listBody').innerHTML = shownItems.length ? shownItems.map((i, n) => `
+        <div class="card">
+          <div class="name">${esc(i.name)} <span class="badge">${esc(i.light_type)}</span></div>
+          <div class="meta">登記編號 ${esc(i.registration_no)}・${esc(i.registered_at.slice(0, 10))}</div>
+          <button class="big act" onclick="changeStatus(${n})">${next} ✓</button>
+        </div>`).join('') : `<div class="empty">目前沒有「${listStatus}」的登記</div>`;
+    }
+
+    async function changeStatus(index) {
+      const regNo = shownItems[index].registration_no;
+      const newStatus = NEXT_STATUS[listStatus];
+      try {
+        const result = await apiPost('/api/staff/lighting/status', { registration_no: regNo, new_status: newStatus });
+        listItems = listItems.filter(i => i.registration_no !== regNo);
+        renderList();
+        const item = result.item;
+        showToast(`✓ ${item.name}　${item.light_type}　${newStatus}`, async () => {
+          await apiPost('/api/staff/undo', { audit_id: result.audit_id });
+          await showList(listStatus);
+          showToast(`已復原：${item.name} 回到「${result.old_status}」`);
+        });
+      } catch (error) {
+        alert(error.message);
+        showList(listStatus);
+      }
+    }
+
+    // ---------- 擺飾兌換 ----------
+    function showRedeem() {
+      show('viewRedeem', '擺飾兌換');
+      document.getElementById('redeemCode').value = '';
+      document.getElementById('redeemBody').innerHTML = '';
+    }
+
+    async function searchRedeem() {
+      const code = document.getElementById('redeemCode').value.trim();
+      const body = document.getElementById('redeemBody');
+      if (code.length !== 6) { body.innerHTML = '<div class="msg err">兌換碼是 6 碼，請再確認</div>'; return; }
+      body.innerHTML = '<div class="empty">查詢中…</div>';
+      try {
+        const matches = (await apiPost('/api/staff/redeem', { code })).matches;
+        redeemMatches = matches;
+        if (!matches.length) { body.innerHTML = '<div class="msg err">查不到這個兌換碼，請再確認</div>'; return; }
+        body.innerHTML = matches.map((m, n) => {
+          let action;
+          if (m.redeem_status === '已兌換') action = `<div class="msg err">已於 ${esc(m.redeemed_at)} 兌換過（經手人：${esc(m.redeemed_by)}）</div>`;
+          else if (!m.completed_at) action = '<div class="msg err">這位信眾尚未通關，不能兌換</div>';
+          else action = `<button class="big gold act" onclick="redeem(${n})">確認兌換 ✓</button>`;
+          return `<div class="card"><div class="name">${esc(m.display_name || '（未留名稱）')}</div>
+            <div class="meta">${m.completed_at ? '通關時間 ' + esc(m.completed_at) : '尚未通關'}</div>${action}</div>`;
+        }).join('');
+      } catch (error) { showError(body, error); }
+    }
+
+    let redeemMatches = [];
+
+    async function redeem(index) {
+      const { user_id: userId, display_name: name } = redeemMatches[index];
+      try {
+        const result = await apiPost('/api/staff/redeem', { user_id: userId });
+        await searchRedeem();
+        showToast(`✓ ${name || '信眾'}　擺飾已兌換`, async () => {
+          await apiPost('/api/staff/undo', { audit_id: result.audit_id });
+          await searchRedeem();
+          showToast('已復原兌換');
+        });
+      } catch (error) { alert(error.message); searchRedeem(); }
+    }
+
+    // ---------- 列印 ----------
+    function showPrint() {
+      show('viewPrint', '列印名冊／疏文');
+      document.getElementById('printMsg').innerHTML = '';
+    }
+
+    function fillTemplate(template, item) {
+      const values = { '姓名': item.name, '生辰': item.birth, '地址': item.address, '燈種': item.light_type, '祈願': item.wish || '闔家平安' };
+      return template.replace(/\{(姓名|生辰|地址|燈種|祈願)\}/g, (_, key) => values[key] || '');
+    }
+
+    function buildRoster(items, templates) {
+      const title = templates['名冊標題'] || '點燈名冊';
+      const groups = {};
+      items.forEach(i => { (groups[i.light_type] = groups[i.light_type] || []).push(i); });
+      return Object.entries(groups).map(([light, rows]) => `
+        <section class="roster">
+          <h2>${esc(title)}</h2>
+          <h3>${esc(light)}・共 ${rows.length} 盞</h3>
+          <table>
+            <tr><th>序</th><th>姓名</th><th>農曆生辰</th><th>地址</th><th>登記編號</th></tr>
+            ${rows.map((r, n) => `<tr><td>${n + 1}</td><td>${esc(r.name)}</td><td>${esc(r.birth)}</td><td>${esc(r.address)}</td><td>${esc(r.registration_no)}</td></tr>`).join('')}
+          </table>
+        </section>`).join('');
+    }
+
+    function buildPetitions(items, templates) {
+      const template = templates['疏文'] || '{姓名}\n{生辰}\n{地址}\n{燈種}\n{祈願}';
+      return items.map(i => `<section class="petition"><div class="text">${esc(fillTemplate(template, i))}</div></section>`).join('');
+    }
+
+    async function printDoc(kind) {
+      const msg = document.getElementById('printMsg');
+      msg.innerHTML = '<div class="msg ok">準備列印資料中…</div>';
+      try {
+        const data = await apiPost('/api/staff/print', {
+          light_type: document.getElementById('printType').value,
+          status: document.getElementById('printStatus').value,
+          since: document.getElementById('printSince').value,
+          until: document.getElementById('printUntil').value
+        });
+        if (!data.items.length) { msg.innerHTML = '<div class="msg err">這個條件下沒有資料</div>'; return; }
+        document.getElementById('printArea').innerHTML =
+          kind === 'roster' ? buildRoster(data.items, data.templates) : buildPetitions(data.items, data.templates);
+        msg.innerHTML = `<div class="msg ok">共 ${data.items.length} 筆，已開啟列印視窗</div>`;
+        window.print();
+      } catch (error) { showError(msg, error); }
+    }
+
+    // ---------- 啟動 ----------
+    function copyLineId() {
+      const text = document.getElementById('myLineId').innerText;
+      (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(
+        () => alert('已複製，請傳給廟方管理員'), () => alert('請長按代碼複製'));
+    }
+
+    async function start() {
+      try {
+        if (!DEMO) {
+          await liff.init({ liffId: resolveCurrentLiffId() });
+          if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+        }
+        const me = await apiPost('/api/staff/me');
+        if (!me.is_staff) {
+          document.getElementById('myLineId').innerText = me.line_id;
+          show('viewNotStaff');
+          return;
+        }
+        staff = me;
+        document.getElementById('hello').innerText = `${me.name}您好（${me.role}）`;
+        const select = document.getElementById('printType');
+        (me.light_types || []).forEach(t => select.insertAdjacentHTML('beforeend', `<option value="${esc(t)}">${esc(t)}</option>`));
+        showHome();
+      } catch (error) {
+        show('viewLoading');
+        showError(document.getElementById('viewLoading'), error);
+      }
+    }
+
+    // ---------- 本機預覽用假資料 ----------
+    const demoState = {
+      lighting: [
+        { registration_no: 'L20261207-A1B2', registered_at: '2026-12-07 09:12:00', light_type: '天上聖母光明燈', name: '王小明', birth: '甲子年三月十五日', address: '台中市中區成功路 1 號', wish: '闔家平安', status: '待確認' },
+        { registration_no: 'L20261207-C3D4', registered_at: '2026-12-07 10:40:00', light_type: '值年太歲星君燈', name: '林美玉', birth: '丙寅年八月初二', address: '台中市北區學士路 8 號', wish: '身體健康', status: '待確認' },
+        { registration_no: 'L20261206-E5F6', registered_at: '2026-12-06 16:05:00', light_type: '天上聖母光明燈', name: '陳志強', birth: '庚午年正月十八', address: '台中市西區民生路 20 號', wish: '事業順利', status: '已收款' }
+      ],
+      audits: []
+    };
+
+    function demoApi(path, body) {
+      const wait = data => new Promise(resolve => setTimeout(() => resolve(JSON.parse(JSON.stringify(data))), 150));
+      if (path === '/api/staff/me') return wait({ is_staff: true, name: '陳阿姨', role: '服務台', light_types: ['天上聖母光明燈', '值年太歲星君燈', '文昌功名帝君燈', '五路八路發財燈'] });
+      if (path === '/api/staff/lighting') return wait({ items: demoState.lighting.filter(i => !body.status || i.status === body.status) });
+      if (path === '/api/staff/lighting/status') {
+        const item = demoState.lighting.find(i => i.registration_no === body.registration_no);
+        const old = item.status; item.status = body.new_status;
+        demoState.audits.push({ item, old });
+        return wait({ item, audit_id: demoState.audits.length, old_status: old });
+      }
+      if (path === '/api/staff/undo') { const a = demoState.audits[body.audit_id - 1]; a.item.status = a.old; return wait({}); }
+      if (path === '/api/staff/redeem') return wait(body.user_id ? { redeemed: true, audit_id: 1 } : { matches: [{ user_id: 'U' + 'a'.repeat(32), display_name: '王小明', completed_at: '2026-12-06 15:30:00', redeem_status: '未兌換' }] });
+      if (path === '/api/staff/print') return wait({ items: demoState.lighting, templates: { '名冊標題': '萬春宮　點燈名冊', '疏文': '具疏信士　{姓名}\n生於　{生辰}\n現居　{地址}\n誠心奉安　{燈種}　一盞\n祈求　{祈願}' } });
+      return Promise.reject(new Error('demo: unknown path'));
+    }
+
+    start();
+  </script>
+</body>
+</html>

@@ -32,3 +32,5 @@ services:
         sync: false
       - key: CONSENT_VERSION
         value: 2026-12-v1
+      - key: STAFF_PAGE_URL
+        value: https://liff.line.me/2011668576-3Qay1nBv/staff.html

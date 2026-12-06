@@ -4106,9 +4106,11 @@
             <div style="font-family:monospace; font-size:1.35rem; font-weight:900; color:#A62824; letter-spacing:3px;">
               請由服務台核驗
             </div>
+            <div style="font-size:0.75rem; color:#8C5B32; margin-top:8px;">兌換碼（請出示給服務台）</div>
+            <div id="questRedeemCode" style="font-family:monospace; font-size:2rem; font-weight:900; color:#2A1513; letter-spacing:6px;">——</div>
             <div id="questRedeemStatus" style="font-size:0.8rem; color:#5C381E; font-weight:bold; margin-top:6px;"></div>
             <div style="font-size:0.72rem; color:#555; margin-top:4px;">
-              服務台會依您的 LINE 名稱查詢通關紀錄；兌換資格與品項依當期活動規則確認
+              服務台輸入兌換碼即可查到您的通關紀錄；兌換資格與品項依當期活動規則確認
             </div>
           </div>
           <div style="font-size:0.75rem; color:#5C381E; line-height:1.6; text-align:left; background:rgba(255,255,255,0.7); padding:10px 12px; border-radius:8px;">
@@ -6134,6 +6136,11 @@
     function openLbModal(modalId) {
       if (modalId === 'footprintModal') return openQuestGameFlow();
       if (modalId === 'questRedeemModal' && getQuestFrontier() !== -1) return;
+      if (modalId === 'questRedeemModal') {
+        // 兌換碼＝LINE ID 末 6 碼，服務台在廟務工作頁輸入即可查到通關紀錄
+        const codeElem = document.getElementById('questRedeemCode');
+        if (codeElem) codeElem.innerText = window.currentLineUserId ? window.currentLineUserId.slice(-6) : '請從 LINE 開啟';
+      }
       if (modalId === 'questGameModal') {
         const trialBtn = document.getElementById('questTrialBtn');
         const prologue = readQuestPrologueState();
@@ -6198,7 +6205,8 @@
         if (btn) { btn.disabled = false; btn.innerText = '送出點燈登記'; }
       }
 
-      alert(`已收到「${name}」的${currentSelectedLight.title}登記。\n登記編號：${result.registration_no}\n\n廟方確認後，請至廟方服務台或依廟方指示完成繳費；本頁不收取任何款項。`);
+      const notice = result.notified ? '\n已傳一則 LINE 訊息給您，內含登記編號。' : '';
+      alert(`已收到「${name}」的${currentSelectedLight.title}登記。\n登記編號：${result.registration_no}${notice}\n\n請至廟方服務台出示登記編號完成繳費；本頁不收取任何款項。`);
       closeLbModal('lightingModal');
     }
 

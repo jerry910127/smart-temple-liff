@@ -31,7 +31,7 @@ from linebot.v3.messaging import (
     FlexContainer,
     ShowLoadingAnimationRequest
 )
-from linebot.v3.webhooks import MessageEvent, TextMessageContent, ImageMessageContent, FollowEvent, UnfollowEvent
+from linebot.v3.webhooks import MessageEvent, TextMessageContent, ImageMessageContent, FollowEvent, UnfollowEvent, JoinEvent
 from openai import OpenAI
 from dotenv import load_dotenv
 
@@ -1126,7 +1126,7 @@ async def api_members_bind(request: Request):
 
 
 @app.post("/api/lighting")
-async def api_lighting(request: Request):
+async def api_lighting(request: Request, background_tasks: BackgroundTasks):
     """點燈登記：只登記、不收款，繳費依廟方原有流程。"""
     data = await read_json(request)
     user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
@@ -1152,7 +1152,233 @@ async def api_lighting(request: Request):
     if not reg_no:
         raise HTTPException(status_code=502, detail="Registration storage unavailable")
     log_event(f"信徒 [{user_id}] 完成點燈登記 {reg_no}")
-    return {"status": "success", "registration_no": reg_no}
+    notified = await run_in_threadpool(sheets.setting_enabled, "登記完成通知")
+    if notified:
+        background_tasks.add_task(
+            notify_member, user_id,
+            f"🏮 已收到您的點燈登記\n\n登記編號：{reg_no}\n燈種：{form['light_type']}\n姓名：{form['name']}\n\n"
+            "請至萬春宮服務台出示這則訊息完成繳費；線上不收取任何款項。"
+        )
+    return {"status": "success", "registration_no": reg_no, "notified": notified}
+
+
+# ---------- 廟方工作人員 ----------
+
+STAFF_PAGE_URL = os.getenv("STAFF_PAGE_URL", "https://liff.line.me/2011668576-3Qay1nBv/staff.html").strip()
+STATUS_NOTICE = {
+    "已收款": ("收款通知", "✅ 萬春宮已收到您的點燈款項\n\n登記編號：{no}\n燈種：{light}\n姓名：{name}\n\n廟方將於安燈後再通知您。"),
+    "已安燈": ("安燈通知", "🪔 您的{light}已安奉完成\n\n登記編號：{no}\n姓名：{name}\n\n願您平安順遂。"),
+}
+
+
+def notify_member(user_id: str, text: str):
+    """推播一則文字給信眾；失敗（例如已封鎖）只記錄，不影響主要流程。"""
+    if not (user_id and LINE_CHANNEL_ACCESS_TOKEN):
+        return
+    try:
+        with ApiClient(configuration) as api_client:
+            MessagingApi(api_client).push_message(
+                PushMessageRequest(to=user_id, messages=[TextMessage(text=text)])
+            )
+    except Exception as error:
+        log_event(f"推播通知給 [{user_id}] 失敗: {error}")
+
+
+def sheet_result(result):
+    """試算表無法連線時回 502；停用時回 503。"""
+    if result is None:
+        if not sheets.is_enabled():
+            raise HTTPException(status_code=503, detail="Temple sheet is not configured")
+        raise HTTPException(status_code=502, detail="Temple sheet unavailable")
+    return result
+
+
+async def staff_call(fn, *args):
+    """執行試算表操作；操作不成立（找不到、已兌換）時以 409 回傳可直接顯示的訊息。"""
+    try:
+        return sheet_result(await run_in_threadpool(fn, *args))
+    except sheets.SheetUserError as error:
+        raise HTTPException(status_code=409, detail=str(error))
+
+
+async def require_staff(data: dict) -> dict:
+    user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
+    enforce_rate_limit(f"staff:{user_id}", limit=60)
+    if not sheets.is_enabled():
+        raise HTTPException(status_code=503, detail="Temple sheet is not configured")
+    staff = await run_in_threadpool(sheets.get_staff, user_id)
+    if not staff:
+        raise HTTPException(status_code=403, detail="Not staff")
+    return staff
+
+
+@app.post("/api/staff/me")
+async def api_staff_me(request: Request):
+    """工作人員頁面開啟時呼叫；不是工作人員時回傳自己的 LINE ID，讓管理員加入名單。"""
+    data = await read_json(request)
+    user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
+    enforce_rate_limit(f"staff:{user_id}", limit=60)
+    staff = await run_in_threadpool(sheets.get_staff, user_id) if sheets.is_enabled() else None
+    if not staff:
+        return {"status": "success", "is_staff": False, "line_id": user_id, "storage": sheets.is_enabled()}
+    return {"status": "success", "is_staff": True, "name": staff["name"], "role": staff["role"],
+            "light_types": list(LIGHT_TYPES.values()), "statuses": sheets.LIGHTING_STATUSES}
+
+
+@app.post("/api/staff/lighting")
+async def api_staff_lighting(request: Request):
+    data = await read_json(request)
+    await require_staff(data)
+    items = await staff_call(
+        sheets.list_lighting,
+        data.get("status") or None, data.get("light_type") or None,
+        data.get("since") or None, data.get("until") or None,
+    )
+    return {"status": "success", "items": items}
+
+
+@app.post("/api/staff/lighting/status")
+async def api_staff_lighting_status(request: Request, background_tasks: BackgroundTasks):
+    data = await read_json(request)
+    staff = await require_staff(data)
+    reg_no = require_text(data.get("registration_no"), "registration_no", 40)
+    new_status = require_text(data.get("new_status"), "new_status", 10)
+    result = await staff_call(sheets.set_lighting_status, reg_no, new_status, staff)
+    item = result["item"]
+    notice = STATUS_NOTICE.get(new_status)
+    if notice and await run_in_threadpool(sheets.setting_enabled, notice[0]):
+        background_tasks.add_task(
+            notify_member, item["user_id"],
+            notice[1].format(no=item["registration_no"], light=item["light_type"], name=item["name"]),
+        )
+    log_event(f"工作人員 {staff['name']} 將 {reg_no} 改為 {new_status}")
+    return {"status": "success", **result}
+
+
+@app.post("/api/staff/undo")
+async def api_staff_undo(request: Request):
+    data = await read_json(request)
+    staff = await require_staff(data)
+    try:
+        audit_id = int(data.get("audit_id"))
+    except (TypeError, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid audit_id")
+    result = await staff_call(sheets.undo_audit, audit_id, staff)
+    log_event(f"工作人員 {staff['name']} 復原操作紀錄第 {audit_id} 列")
+    return {"status": "success", **result}
+
+
+@app.post("/api/staff/redeem")
+async def api_staff_redeem(request: Request):
+    """輸入兌換碼查詢；帶 user_id（查詢結果中的）時才真正兌換。"""
+    data = await read_json(request)
+    staff = await require_staff(data)
+    if data.get("user_id"):
+        user_id = str(data["user_id"])
+        if not LINE_USER_ID_RE.fullmatch(user_id):
+            raise HTTPException(status_code=400, detail="Invalid user_id")
+        result = await staff_call(sheets.redeem_quest, user_id, staff)
+        log_event(f"工作人員 {staff['name']} 完成 [{user_id}] 的擺飾兌換")
+        return {"status": "success", "redeemed": True, **result}
+    matches = await staff_call(sheets.find_quest_by_code, str(data.get("code") or ""))
+    return {"status": "success", "redeemed": False, "matches": matches}
+
+
+@app.post("/api/staff/print")
+async def api_staff_print(request: Request):
+    data = await read_json(request)
+    await require_staff(data)
+    items = await staff_call(
+        sheets.list_lighting,
+        data.get("status") or None, data.get("light_type") or None,
+        data.get("since") or None, data.get("until") or None,
+    )
+    templates = await run_in_threadpool(sheets.get_templates)
+    return {"status": "success", "items": items, "templates": templates}
+
+
+def format_weekly_report(stats: dict) -> str:
+    lines = [f"🏮 萬春宮 LINE 服務週報（近 {stats['days']} 天）", ""]
+    lines.append(f"・新加入信眾：{stats['new_members']} 位")
+    lines.append(f"・點燈登記：{stats['lighting_new']} 盞")
+    for light, count in sorted(stats["lighting_by_type"].items()):
+        lines.append(f"　{light}：{count} 盞")
+    status = stats["lighting_status"]
+    lines.append(f"・目前待確認 {status.get('待確認', 0)} 筆、已收款 {status.get('已收款', 0)} 筆、已安燈 {status.get('已安燈', 0)} 筆")
+    lines.append(f"・藍興之謎：啟動 {stats['quest_activated']} 位、通關 {stats['quest_completed']} 位、兌換擺飾 {stats['quest_redeemed']} 個")
+    lines.append(f"・線上求籤：{stats['fortunes']} 次")
+    lines.append("")
+    lines.append("明細請見廟方 Google 試算表。")
+    return "\n".join(lines)
+
+
+@app.post("/api/admin/weekly-report")
+async def api_weekly_report(request: Request, x_admin_token: str = Header(None)):
+    """由 GitHub Actions 每週呼叫；dry_run=true 時只回傳內容不推播。"""
+    require_admin(x_admin_token)
+    try:
+        data = await request.json()
+    except Exception:
+        data = {}
+    stats = sheet_result(await run_in_threadpool(sheets.weekly_stats))
+    text = format_weekly_report(stats)
+    if isinstance(data, dict) and data.get("dry_run"):
+        return {"status": "success", "sent": False, "text": text}
+    group_id = await run_in_threadpool(sheets.get_setting, "委員群組")
+    if not group_id:
+        raise HTTPException(status_code=409, detail="委員群組尚未設定")
+    try:
+        with ApiClient(configuration) as api_client:
+            MessagingApi(api_client).push_message(
+                PushMessageRequest(to=group_id, messages=[TextMessage(text=text)])
+            )
+    except Exception as error:
+        log_event(f"週報推播失敗: {error}")
+        raise HTTPException(status_code=502, detail="Weekly report push failed")
+    log_event("已推送委員週報")
+    return {"status": "success", "sent": True, "text": text}
+
+
+# ---------- LINE 聊天室：工作人員入口與委員群組 ----------
+
+STAFF_KEYWORDS = {"廟務", "工作人員"}
+GROUP_JOIN_TEXT = (
+    "感謝邀請萬春宮 LINE 服務進入群組。\n"
+    "若這是管理委員會群組，請由廟方管理員在群組中傳送「設為委員群組」，之後每週一會在這裡收到服務週報。\n"
+    "在群組中，本帳號不會回覆其他對話。"
+)
+
+
+def reply_text(reply_token: str, text: str):
+    try:
+        with ApiClient(configuration) as api_client:
+            MessagingApi(api_client).reply_message(
+                ReplyMessageRequest(reply_token=reply_token, messages=[TextMessage(text=text)])
+            )
+    except Exception as error:
+        log_event(f"回覆訊息失敗: {error}")
+
+
+def handle_staff_keyword(user_text: str, reply_token: str, user_id: str):
+    """工作人員傳「廟務」回覆工作人員頁面；不是工作人員就當一般訊息處理。"""
+    staff = sheets.get_staff(user_id) if (user_id and sheets.is_enabled()) else None
+    if not staff:
+        process_and_reply(user_text, reply_token, user_id)
+        return
+    reply_text(reply_token, f"{staff['name']}您好，請點以下連結進入廟務工作頁面：\n{STAFF_PAGE_URL}")
+
+
+def handle_set_committee_group(group_id: str, user_id: str, reply_token: str):
+    staff = sheets.get_staff(user_id) if (user_id and sheets.is_enabled()) else None
+    if not group_id:
+        reply_text(reply_token, "請在委員會的 LINE 群組中傳送這個指令。")
+        return
+    if not staff or staff["role"] != "管理員":
+        reply_text(reply_token, "只有廟方管理員可以設定委員群組。")
+        return
+    sheets.set_setting("委員群組", group_id)
+    log_event(f"管理員 {staff['name']} 設定委員群組")
+    reply_text(reply_token, "已設定為委員群組，之後每週一早上會在這裡收到服務週報。")
 
 
 @app.get("/")
@@ -1207,10 +1433,25 @@ async def webhook(request: Request, background_tasks: BackgroundTasks, x_line_si
         raise HTTPException(status_code=400, detail=str(e))
 
     for event in events:
+        source_type = getattr(event.source, "type", "user")
+        if source_type in ("group", "room"):
+            # 群組裡只處理「設為委員群組」，其他對話一律不回，避免 AI 在委員群組裡插話
+            if isinstance(event, JoinEvent):
+                background_tasks.add_task(reply_text, event.reply_token, GROUP_JOIN_TEXT)
+            elif (isinstance(event, MessageEvent) and isinstance(event.message, TextMessageContent)
+                  and event.message.text.strip() == "設為委員群組"):
+                background_tasks.add_task(
+                    handle_set_committee_group, getattr(event.source, "group_id", None),
+                    getattr(event.source, "user_id", None), event.reply_token,
+                )
+            continue
+
         if isinstance(event, MessageEvent):
             user_id = getattr(event.source, "user_id", None)
             reply_token = event.reply_token
-            if isinstance(event.message, TextMessageContent):
+            if isinstance(event.message, TextMessageContent) and event.message.text.strip() in STAFF_KEYWORDS:
+                background_tasks.add_task(handle_staff_keyword, event.message.text, reply_token, user_id)
+            elif isinstance(event.message, TextMessageContent):
                 user_text = event.message.text
                 background_tasks.add_task(process_and_reply, user_text, reply_token, user_id)
             elif isinstance(event.message, ImageMessageContent):

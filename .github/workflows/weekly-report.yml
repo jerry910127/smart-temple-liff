@@ -1,0 +1,46 @@
+# 每週一早上 8 點（台灣時間）請後端推送委員週報到委員的 LINE 群組。
+# 需要在 GitHub 專案的 Settings → Secrets and variables → Actions 設定：
+#   BACKEND_URL      例如 https://smart-temple-liff.onrender.com
+#   ADMIN_LOG_TOKEN  與 Render 上的 ADMIN_LOG_TOKEN 相同
+name: weekly-report
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"   # UTC 週一 00:00 = 台灣週一 08:00
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "只產生內容、不推播（true／false）"
+        default: "false"
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wake backend (Render free plan sleeps)
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+        run: curl -sS --max-time 90 "$BACKEND_URL/" > /dev/null || true
+
+      - name: Send weekly report
+        env:
+          BACKEND_URL: ${{ secrets.BACKEND_URL }}
+          ADMIN_LOG_TOKEN: ${{ secrets.ADMIN_LOG_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then body='{"dry_run": true}'; else body='{}'; fi
+          for attempt in 1 2; do
+            status=$(curl -sS -o response.json -w "%{http_code}" --max-time 90 \
+              -X POST "$BACKEND_URL/api/admin/weekly-report" \
+              -H "Content-Type: application/json" \
+              -H "X-Admin-Token: $ADMIN_LOG_TOKEN" \
+              -d "$body") || status=000
+            echo "attempt $attempt: HTTP $status"
+            cat response.json || true
+            if [ "$status" = "200" ]; then exit 0; fi
+            sleep 30
+          done
+          exit 1

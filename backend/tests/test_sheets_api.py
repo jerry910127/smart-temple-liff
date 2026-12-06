@@ -38,9 +38,22 @@ class FakeWorksheet:
         self.rows.append([str(v) for v in values])
 
     def update(self, range_name=None, values=None, value_input_option=None):
+        """支援 "A2:G2"（整列）與 "K5"（單格），與 gspread 的 A1 表示法相同。"""
         assert value_input_option == "RAW"
-        row_number = int("".join(ch for ch in range_name.split(":")[0] if ch.isdigit()))
-        self.rows[row_number - 1] = [str(v) for v in values[0]]
+        start = range_name.split(":")[0]
+        letters = "".join(ch for ch in start if ch.isalpha())
+        row_number = int("".join(ch for ch in start if ch.isdigit()))
+        col = 0
+        for ch in letters:
+            col = col * 26 + (ord(ch) - ord("A") + 1)
+        col -= 1
+        while len(self.rows) < row_number:
+            self.rows.append([])
+        row = self.rows[row_number - 1]
+        for offset, value in enumerate(values[0]):
+            while len(row) <= col + offset:
+                row.append("")
+            row[col + offset] = str(value)
 
 
 class FakeSpreadsheet:
