@@ -55,4 +55,9 @@ const petitions = buildPetitions(items, templates);
 assert.strictEqual((petitions.match(/class="petition"/g) || []).length, 3);
 assert.ok(petitions.includes('祈求健康'));
 
+// 疏文直書：半形數字與英文轉全形，避免橫躺；名冊維持半形
+const numbered = buildPetitions([{ ...items[0], address: '台中市中區民權路12-3號B1' }], { '疏文': '現居{地址}' });
+assert.ok(numbered.includes('民權路１２－３號Ｂ１'));
+assert.ok(buildRoster([{ ...items[0], address: '民權路12號' }], templates).includes('民權路12號'));
+
 console.log('PASS: staff page syntax, escaping, status flow, roster and petitions.');

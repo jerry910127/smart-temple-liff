@@ -312,9 +312,14 @@
         </section>`).join('');
     }
 
+    // 直書時半形數字、英文會橫躺，疏文一律轉成全形（2 → ２、B1 → Ｂ１、- → －）
+    function toFullWidth(text) {
+      return String(text).replace(/[0-9A-Za-z\-]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0xFEE0));
+    }
+
     function buildPetitions(items, templates) {
       const template = templates['疏文'] || '{姓名}\n{生辰}\n{地址}\n{燈種}\n{祈願}';
-      return items.map(i => `<section class="petition"><div class="text">${esc(fillTemplate(template, i))}</div></section>`).join('');
+      return items.map(i => `<section class="petition"><div class="text">${esc(toFullWidth(fillTemplate(template, i)))}</div></section>`).join('');
     }
 
     async function printDoc(kind) {
