@@ -89,6 +89,9 @@ Render：FastAPI 後端
 - `ALLOWED_ORIGINS`：允許呼叫後端的前端來源，以逗號分隔。
 - `ADMIN_LOG_TOKEN`：讀取 `/logs` 時使用的 `X-Admin-Token`。
 - `QUEST_ACCESS_CODE_HASHES`：有效啟動碼的 SHA-256 雜湊，以逗號分隔。
+- `GOOGLE_SERVICE_ACCOUNT_JSON`：服務帳號 JSON 金鑰的 base64 編碼（見下方「信眾資料」）。
+- `TEMPLE_SHEET_ID`：廟方試算表的 ID。
+- `CONSENT_VERSION`：個資告知版本。告知文字修改時一併更新，信眾會被要求重新同意。
 
 產生啟動碼雜湊範例：
 
@@ -97,6 +100,45 @@ python -c "import hashlib; print(hashlib.sha256(b'YOUR-CODE').hexdigest())"
 ```
 
 不要將啟動碼明碼、LINE Token 或 NVIDIA API Key 提交到 Git。
+
+## 信眾資料（廟方持有的 Google 試算表）
+
+信眾以 LINE 帳號綁定：前端送出 `liff.getIDToken()`，後端向 LINE 驗證後以使用者 ID 當主鍵。資料只寫入**廟方自己的 Google 試算表**，合作結束時廟方撤銷分享即可，資料留在廟方。
+
+- 信眾第一次在 LINE 內開啟時會看到「個人資料蒐集告知」，同意後才建立資料；不同意仍可求籤、看參拜指南。
+- 未同意的信眾不會留下任何紀錄（包含解謎進度與求籤紀錄）；封鎖官方帳號時只更新已綁定者的好友狀態。
+- 點燈只登記、不收款，繳費依廟方原有的收據流程。
+- 未設定 `GOOGLE_SERVICE_ACCOUNT_JSON`、`TEMPLE_SHEET_ID` 時停用寫入：其他功能照常，點燈登記會回覆「尚未設定」。
+
+試算表的四個工作表由系統自動建立：
+
+| 工作表 | 欄位 | 廟方要做的事 |
+|---|---|---|
+| 信眾 | LINE ID、顯示名稱、首次綁定時間、最近互動時間、好友狀態、個資同意版本、同意時間 | 查看即可 |
+| 點燈登記 | 登記編號、登記時間、LINE ID、燈種、姓名、農曆生辰、地址、祈願、處理狀態、廟方備註 | 收款或安燈後更新「處理狀態」，可加備註 |
+| 解謎進度 | LINE ID、啟動時間、已完成關卡、通關時間、擺飾兌換狀態、兌換時間、經手人 | 兌換擺飾時填最後三欄 |
+| 求籤紀錄 | 時間、LINE ID、籤號、籤名 | 查看統計即可 |
+
+請勿更動前幾欄的順序；需要加欄時加在最右側。
+
+一次性設定：
+
+1. 團隊在 Google Cloud 建立專案，啟用 Google Sheets API，建立服務帳號並下載 JSON 金鑰（免費）。
+2. 廟方用自己的 Google 帳號建立一份空白試算表，以「編輯者」分享給服務帳號的 email。
+3. 把金鑰轉成 base64，與試算表 ID 一起設定到 Render：
+   ```powershell
+   python -c "import base64,sys;print(base64.b64encode(open(sys.argv[1],'rb').read()).decode())" key.json
+   ```
+4. LINE Developers 後台確認 LIFF 有 `openid`、`profile` 權限；`LINE_LOGIN_CHANNEL_IDS` 只留實際使用的那一組。
+5. 個資告知文字（`index.html` 的 `consentModal`）請廟方確認後再上線。
+
+後端測試（不連 LINE、不連 Google）：
+
+```powershell
+cd backend
+pip install -r requirements.txt pytest httpx
+python -m pytest tests
+```
 
 ## 本機執行
 
@@ -124,7 +166,10 @@ uvicorn app:app --reload --port 8000
 - `POST /api/push_fortune`：驗證 LIFF ID token 後推送籤詩並排程 AI 解籤。
 - `POST /api/touch_checkin`：驗證 LIFF ID token 後推送實境解謎通關通知。
 - `POST /api/interpret_fortune`：文字解籤；具有長度與速率限制。
-- `POST /api/quest/activate`：以後端 SHA-256 雜湊清單驗證啟動碼。
+- `POST /api/quest/activate`：驗證 LIFF ID token 與啟動碼（後端 SHA-256 雜湊清單），已同意告知者記入「解謎進度」。
+- `POST /api/me`：驗證 LIFF ID token 後回傳個資同意與解謎狀態（token 放在 body，不放網址）。
+- `POST /api/members/bind`：信眾同意個資告知後綁定 LINE 帳號。
+- `POST /api/lighting`：點燈登記，需已同意告知；回傳登記編號。
 - `GET /logs`：需 `X-Admin-Token`；未設定管理密鑰時回傳 404。
 - `GET /`：健康檢查與版本資訊。
 
@@ -132,7 +177,7 @@ uvicorn app:app --reload --port 8000
 
 ## 已知限制
 
-- 實境走讀進度仍保存在瀏覽器 `localStorage`，適合展示與試營運，不足以作為不可偽造的正式兌換紀錄。正式核銷應新增資料庫、伺服器端關卡驗證與一次性兌換狀態。
+- 實境走讀進度以廟方試算表為準、`localStorage` 為快取；但關卡完成仍由前端回報，不足以作為不可偽造的兌換依據。兌換時請服務台以試算表的「解謎進度」核對，並填寫兌換欄位避免重複兌換。
 - Google Maps Browser API key 必須出現在靜態前端；請在 Google Cloud Console嚴格限制網域、API 類型與配額，並定期輪替。
 - Render 免費方案可能休眠，首次請求可能有冷啟動延遲。
 - 提案中的 AI Marketing Engine／ComfyUI 內容工廠不在此儲存庫中；本儲存庫目前實作 LINEBYE 使用者端與 LINE Bot 後端。

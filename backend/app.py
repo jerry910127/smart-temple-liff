@@ -31,13 +31,15 @@ from linebot.v3.messaging import (
     FlexContainer,
     ShowLoadingAnimationRequest
 )
-from linebot.v3.webhooks import MessageEvent, TextMessageContent, ImageMessageContent, FollowEvent
+from linebot.v3.webhooks import MessageEvent, TextMessageContent, ImageMessageContent, FollowEvent, UnfollowEvent
 from openai import OpenAI
 from dotenv import load_dotenv
 
+import sheets
+
 load_dotenv()
 
-APP_VERSION = "3.7.0"
+APP_VERSION = "3.9.0"
 DEFAULT_ALLOWED_ORIGINS = "https://jerry910127.github.io"
 
 app = FastAPI(title="靈籤入微 - AI 智慧宮廟後端 Webhook", version=APP_VERSION)
@@ -59,11 +61,19 @@ app.add_middleware(
 # 即時日誌快取（記錄最近 100 筆系統動作，方便診斷）
 SERVER_LOGS = collections.deque(maxlen=100)
 
+LINE_USER_ID_IN_TEXT_RE = re.compile(r"U[0-9a-f]{26}([0-9a-f]{6})", re.IGNORECASE)
+
+
 def log_event(msg: str):
+    """日誌只保留 LINE ID 後 6 碼，避免 /logs 洩漏完整信眾識別碼。"""
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    entry = f"[{now}] {msg}"
+    masked = LINE_USER_ID_IN_TEXT_RE.sub(r"U…\1", msg)
+    entry = f"[{now}] {masked}"
     SERVER_LOGS.append(entry)
     print(entry, flush=True)
+
+
+sheets.set_logger(log_event)
 
 # 環境變數設定（請於 Render 後台或本地 .env 設定，嚴禁在公開代碼中硬編碼）
 LINE_CHANNEL_SECRET = os.getenv("LINE_CHANNEL_SECRET", "").strip()
@@ -506,7 +516,7 @@ def get_casual_fallback(user_text: str) -> str:
 def process_and_reply(user_text: str, reply_token: str, user_id: str):
     """在背景非同步處理訊息並透過 LINE 送出"""
     t_start = time.time()
-    log_event(f"收到信徒 [{user_id}] 訊息: {user_text}")
+    log_event(f"收到信徒 [{user_id}] 訊息（{len(user_text)} 字）")
 
     with ApiClient(configuration) as api_client:
         messaging_api = MessagingApi(api_client)
@@ -911,6 +921,11 @@ async def api_push_fortune(request: Request, background_tasks: BackgroundTasks):
             "message": "籤詩已送達，請勿重複發送"
         }
 
+    lot_no = str(data.get("lot_no") or "").strip()[:20]
+    lot_name = str(data.get("lot_name") or "").strip()[:40]
+    if lot_no or lot_name:
+        background_tasks.add_task(record_if_consented, sheets.append_fortune, user_id, lot_no, lot_name)
+
     is_delivered = False
     with ApiClient(configuration) as api_client:
         messaging_api = MessagingApi(api_client)
@@ -954,7 +969,7 @@ async def api_interpret_fortune(request: Request):
 
 
 @app.post("/api/touch_checkin")
-async def api_touch_checkin(request: Request):
+async def api_touch_checkin(request: Request, background_tasks: BackgroundTasks):
     """供 LINE Touch 實體碰觸感應時，記錄打卡並自動推送 LINE 官方打卡憑證"""
     try:
         data = await request.json()
@@ -990,6 +1005,8 @@ async def api_touch_checkin(request: Request):
     temple_name = names[cp_index]
 
     log_event(f"信徒 [{user_id}] 透過 LINE Touch 實體感應完成【{temple_name}】打卡！")
+    if route_id == "wanchun":
+        background_tasks.add_task(record_if_consented, sheets.upsert_quest, user_id, checkpoint=cp_index + 1)
 
     # 透過 LINE Messaging API 自動推送專屬數位香火憑證
     if user_id and LINE_CHANNEL_ACCESS_TOKEN:
@@ -1024,22 +1041,125 @@ async def api_touch_checkin(request: Request):
 
 
 @app.post("/api/quest/activate")
-async def activate_quest(request: Request):
-    """Validate an activation code without exposing valid codes to the browser."""
+async def activate_quest(request: Request, background_tasks: BackgroundTasks):
+    """Validate an activation code without exposing valid codes to the browser.
+
+    啟動資格綁定到 LINE 帳號並記入廟方試算表，換手機也能接續。
+    """
     try:
         data = await request.json()
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid JSON")
 
-    client_host = request.client.host if request.client else "unknown"
-    enforce_rate_limit(f"quest-activate:{client_host}", limit=8, window_seconds=300)
+    user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
+    enforce_rate_limit(f"quest-activate:{user_id}", limit=8, window_seconds=300)
     code = require_text(data.get("code"), "code", 64).upper()
     if not QUEST_ACCESS_CODE_HASHES:
         raise HTTPException(status_code=503, detail="Quest activation is not configured")
     digest = hashlib.sha256(code.encode("utf-8")).hexdigest()
     if not any(hmac.compare_digest(digest, expected) for expected in QUEST_ACCESS_CODE_HASHES):
         raise HTTPException(status_code=401, detail="Invalid activation code")
+    background_tasks.add_task(record_if_consented, sheets.upsert_quest, user_id, activated=True)
     return {"status": "success", "activated": True}
+
+
+# ---------- 信眾綁定與點燈登記（資料寫入廟方試算表） ----------
+
+CONSENT_VERSION = os.getenv("CONSENT_VERSION", "2026-12-v1").strip()
+
+
+def has_consent(user_id: str) -> bool:
+    state = sheets.get_member_state(user_id)
+    return bool(state and state["consent_version"] == CONSENT_VERSION)
+
+
+def record_if_consented(write, user_id: str, *args, **kwargs):
+    """只替已同意個資告知的信眾寫入紀錄（在背景執行，不影響回應速度）。"""
+    if has_consent(user_id):
+        write(user_id, *args, **kwargs)
+LIGHT_TYPES = {
+    "guangming": "天上聖母光明燈",
+    "taishui": "值年太歲星君燈",
+    "wenchang": "文昌功名帝君燈",
+    "caishen": "五路八路發財燈",
+}
+
+
+async def read_json(request: Request) -> dict:
+    try:
+        data = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+    if not isinstance(data, dict):
+        raise HTTPException(status_code=400, detail="Invalid JSON")
+    return data
+
+
+@app.post("/api/me")
+async def api_me(request: Request):
+    """回傳信眾的同意與解謎狀態。token 放在 body，不放網址。"""
+    data = await read_json(request)
+    user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
+    enforce_rate_limit(f"me:{user_id}", limit=20)
+    state = await run_in_threadpool(sheets.get_member_state, user_id)
+    return {
+        "status": "success",
+        "storage": state is not None,
+        "consent_required_version": CONSENT_VERSION,
+        "consented": bool(state and state["consent_version"] == CONSENT_VERSION),
+        "quest": {
+            "activated": bool(state and state["quest_activated"]),
+            "checkpoints": state["quest_checkpoints"] if state else [],
+            "completed": bool(state and state["quest_completed"]),
+            "redeem_status": state["quest_redeem_status"] if state else "",
+        },
+    }
+
+
+@app.post("/api/members/bind")
+async def api_members_bind(request: Request):
+    """信眾同意個資告知後綁定 LINE 帳號。
+
+    同步寫入，讓緊接著的點燈登記讀得到同意紀錄。
+    """
+    data = await read_json(request)
+    user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
+    enforce_rate_limit(f"bind:{user_id}", limit=6)
+    if data.get("consent_version") != CONSENT_VERSION:
+        raise HTTPException(status_code=400, detail="Consent version mismatch")
+    display_name = str(data.get("display_name") or "").strip()[:40]
+    await run_in_threadpool(sheets.upsert_member, user_id, display_name, CONSENT_VERSION)
+    return {"status": "success", "consent_version": CONSENT_VERSION}
+
+
+@app.post("/api/lighting")
+async def api_lighting(request: Request):
+    """點燈登記：只登記、不收款，繳費依廟方原有流程。"""
+    data = await read_json(request)
+    user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
+    enforce_rate_limit(f"lighting:{user_id}", limit=5)
+    if not sheets.is_enabled():
+        raise HTTPException(status_code=503, detail="Lighting registration is not configured")
+
+    light_key = data.get("light_type")
+    if light_key not in LIGHT_TYPES:
+        raise HTTPException(status_code=400, detail="Invalid light_type")
+    form = {
+        "light_type": LIGHT_TYPES[light_key],
+        "name": require_text(data.get("name"), "name", 40),
+        "birth": require_text(data.get("birth"), "birth", 60),
+        "address": require_text(data.get("address"), "address", 120),
+        "wish": str(data.get("wish") or "").strip()[:120],
+    }
+
+    if not await run_in_threadpool(has_consent, user_id):
+        raise HTTPException(status_code=403, detail="Consent required")
+
+    reg_no = await run_in_threadpool(sheets.append_lighting, user_id, form)
+    if not reg_no:
+        raise HTTPException(status_code=502, detail="Registration storage unavailable")
+    log_event(f"信徒 [{user_id}] 完成點燈登記 {reg_no}")
+    return {"status": "success", "registration_no": reg_no}
 
 
 @app.get("/")
@@ -1103,6 +1223,12 @@ async def webhook(request: Request, background_tasks: BackgroundTasks, x_line_si
             if user_id:
                 log_event(f"收到 FollowEvent: 信徒 [{user_id}] 加入/加回好友")
                 background_tasks.add_task(handle_follow_event, user_id)
+                background_tasks.add_task(sheets.set_friend_status, user_id, "好友")
+        elif isinstance(event, UnfollowEvent):
+            user_id = getattr(event.source, "user_id", None)
+            if user_id:
+                log_event(f"收到 UnfollowEvent: 信徒 [{user_id}] 封鎖官方帳號")
+                background_tasks.add_task(sheets.set_friend_status, user_id, "已封鎖")
 
     return JSONResponse(content={"status": "success"})
 

@@ -26,3 +26,9 @@ services:
         generateValue: true
       - key: QUEST_ACCESS_CODE_HASHES
         sync: false
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
+      - key: TEMPLE_SHEET_ID
+        sync: false
+      - key: CONSENT_VERSION
+        value: 2026-12-v1

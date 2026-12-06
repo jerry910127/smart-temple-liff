@@ -3828,19 +3828,19 @@
             </div>
             <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
               <label style="font-size:0.8rem; color:#555;">信士姓名：</label>
-              <input type="text" id="lightPayerName" placeholder="例如：陳信士" value="王信士" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
+              <input type="text" id="lightPayerName" placeholder="例如：陳信士" maxlength="40" autocomplete="name" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
             </div>
             <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
               <label style="font-size:0.8rem; color:#555;">農曆生辰：</label>
-              <input type="text" id="lightPayerBirth" placeholder="例如：甲子年三月十五日吉時" value="甲辰年吉月吉日" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
+              <input type="text" id="lightPayerBirth" placeholder="例如：甲子年三月十五日吉時" maxlength="60" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
             </div>
             <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center; margin-bottom:8px;">
               <label style="font-size:0.8rem; color:#555;">現居地址：</label>
-              <input type="text" id="lightPayerAddr" placeholder="祈福文疏上奏天曹之住所" value="台中市中區成功路" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
+              <input type="text" id="lightPayerAddr" placeholder="祈福文疏上奏天曹之住所" maxlength="120" autocomplete="street-address" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
             </div>
             <div style="display:grid; grid-template-columns:70px 1fr; gap:8px; align-items:center;">
               <label style="font-size:0.8rem; color:#555;">祈願文疏：</label>
-              <input type="text" id="lightPayerWish" placeholder="例如：闔家平安、消災植福" value="闔家身體安康，萬事逢春吉祥" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
+              <input type="text" id="lightPayerWish" placeholder="例如：闔家平安、消災植福" maxlength="120" style="padding:6px 10px; border:1px solid #DDD; border-radius:6px; font-size:0.85rem;" />
             </div>
           </div>
 
@@ -3854,9 +3854,8 @@
           </div>
         </div>
 
-        <button class="lb-primary-btn" style="background:#A62824;" onclick="submitLightingOrder()">
-          示範：登記文疏・點亮元辰燈（未串接金流）
-        </button>
+        <button id="lightSubmitBtn" class="lb-primary-btn" style="background:#A62824;" onclick="submitLightingOrder()">送出點燈登記</button>
+        <div style="font-size:0.72rem; color:#8C5B32; text-align:center; margin-top:6px;">只登記、不收款；廟方確認後，依廟方指示完成繳費。</div>
       </div>
 
       <!-- 分頁 B：虛擬元辰點燈房 (Virtual Light Room) -->
@@ -5062,6 +5061,29 @@
     </div>
   </div>
 
+  <!-- 10.4 個資告知與同意（蒐集者為廟方；正式上線前請廟方確認文字，修改時同步調整後端 CONSENT_VERSION） -->
+  <div class="lb-modal-overlay" id="consentModal" onclick="declineConsent()">
+    <div class="lb-sheet" onclick="event.stopPropagation()" style="max-height:88vh; overflow-y:auto;">
+      <div class="lb-sheet-bar"></div>
+      <div class="lb-sheet-header">
+        <div class="lb-sheet-title">個人資料蒐集告知</div>
+        <button class="lb-sheet-close" onclick="declineConsent()">✕</button>
+      </div>
+      <div style="font-size:0.82rem; line-height:1.7; color:#444;">
+        <p style="margin-bottom:8px;">為提供線上服務，<strong>萬春宮</strong>（以下稱本宮）依《個人資料保護法》告知下列事項：</p>
+        <ol style="padding-left:1.2em; margin:0 0 10px;">
+          <li><strong>蒐集目的：</strong>點燈登記、活動與法會通知、實境解謎進度保存與紀念品兌換等宗教與文化服務。</li>
+          <li><strong>蒐集項目：</strong>LINE 使用者識別碼與顯示名稱、解謎進度、求得的籤號；登記點燈時另填寫姓名、農曆生辰、地址與祈願。不蒐集電話，也不保存您與官方帳號的對話內容或求問的事情。</li>
+          <li><strong>利用期間與方式：</strong>於服務期間及法令規定之保存期間內，由本宮承辦人員處理，資料存放於本宮管理的 Google 試算表，不提供給第三方。</li>
+          <li><strong>您的權利：</strong>可隨時透過本宮 LINE 官方帳號，要求查詢、更正、刪除或停止使用您的資料。</li>
+          <li><strong>不同意的影響：</strong>仍可使用線上求籤、參拜指南等功能，但無法線上登記點燈或保存解謎進度。</li>
+        </ol>
+      </div>
+      <button id="consentAcceptBtn" class="lb-primary-btn" style="background:#A62824;" onclick="acceptConsent()">我已閱讀並同意</button>
+      <button class="lb-primary-btn" style="background:#FFF; color:#8C5B32; border:1px solid #E8D8C8; margin-top:8px;" onclick="declineConsent()">暫不同意</button>
+    </div>
+  </div>
+
   <!-- 10.5 實境解謎：功德圓滿・通關限定版聖筊擺飾資格 Modal (Quest Redeem Modal) -->
   <div class="lb-modal-overlay" id="questRedeemModal" onclick="closeLbModal('questRedeemModal')">
     <div class="lb-sheet quest-puzzle-sheet" onclick="event.stopPropagation()" style="max-height:90vh; overflow-y:auto; border-radius:20px 20px 0 0;">
@@ -5090,12 +5112,13 @@
             您已走過萬春宮與台中舊城六處記憶，讓遺失的寶物再次完整。
           </div>
           <div style="background:#FFF; border:1.5px dashed #A62824; border-radius:10px; padding:12px; margin-bottom:10px;">
-            <div style="font-size:0.75rem; color:#8C5B32; font-weight:bold; margin-bottom:4px;">展示用通關狀態</div>
+            <div style="font-size:0.75rem; color:#8C5B32; font-weight:bold; margin-bottom:4px;">通關狀態</div>
             <div style="font-family:monospace; font-size:1.35rem; font-weight:900; color:#A62824; letter-spacing:3px;">
               請由服務台核驗
             </div>
+            <div id="questRedeemStatus" style="font-size:0.8rem; color:#5C381E; font-weight:bold; margin-top:6px;"></div>
             <div style="font-size:0.72rem; color:#555; margin-top:4px;">
-              正式兌換資格與品項須由服務台依當期活動規則確認
+              服務台會依您的 LINE 名稱查詢通關紀錄；兌換資格與品項依當期活動規則確認
             </div>
           </div>
           <div style="font-size:0.75rem; color:#5C381E; line-height:1.6; text-align:left; background:rgba(255,255,255,0.7); padding:10px 12px; border-radius:8px;">
@@ -5294,6 +5317,103 @@
       return liff.getIDToken ? liff.getIDToken() : null;
     }
 
+    // ==============================================
+    // 信眾綁定：資料存在廟方的 Google 試算表，身分一律由後端驗證 LINE ID token
+    // ==============================================
+    let memberState = null;          // /api/me 的回傳；未登入或後端無法連線時為 null
+    let pendingAfterConsent = null;  // 同意個資告知後要接著做的動作
+
+    // 需要身分的動作才要求登入；在外部瀏覽器會導去 LINE 登入，登入後回到原頁
+    function requireLineLogin() {
+      if (typeof liff === 'undefined' || !liff.isLoggedIn) {
+        alert('目前無法連線 LINE，請從 LINE 開啟本服務後再試一次。');
+        return false;
+      }
+      if (liff.isLoggedIn()) return true;
+      liff.login({ redirectUri: window.location.href });
+      return false;
+    }
+
+    async function apiPost(path, body = {}) {
+      const response = await fetch(`${BACKEND_API_BASE}${path}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, id_token: getLineIdToken() })
+      });
+      let data = {};
+      try { data = await response.json(); } catch (e) {}
+      if (!response.ok) {
+        const error = new Error(data.detail || `HTTP ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    // 以伺服器紀錄為準同步解謎進度，localStorage 只當快取
+    function applyServerQuestState(quest) {
+      if (!quest) return;
+      if (quest.activated) {
+        try { localStorage.setItem('wanchun_quest_active', 'true'); } catch (e) {}
+      }
+      (quest.checkpoints || []).forEach(n => {
+        if (!isCheckpointCompleted(`wc_${n}`)) saveUserFootprint(`wc_${n}`);
+      });
+      const redeemElem = document.getElementById('questRedeemStatus');
+      if (redeemElem && quest.redeem_status) redeemElem.innerText = `擺飾兌換狀態：${quest.redeem_status}`;
+    }
+
+    async function refreshMemberState() {
+      if (!getLineIdToken()) return null;
+      try {
+        memberState = await apiPost('/api/me');
+      } catch (err) {
+        console.warn('讀取信眾狀態失敗:', err);
+        memberState = null;
+        return null;
+      }
+      applyServerQuestState(memberState.quest);
+      if (memberState.storage && !memberState.consented) openLbModal('consentModal');
+      return memberState;
+    }
+
+    // 需要同意個資告知的動作（例如點燈登記）：未同意時先顯示告知，同意後再繼續
+    function runAfterConsent(action) {
+      if (memberState && memberState.storage && !memberState.consented) {
+        pendingAfterConsent = action;
+        openLbModal('consentModal');
+        return;
+      }
+      action();
+    }
+
+    async function acceptConsent() {
+      if (!requireLineLogin()) return;
+      const btn = document.getElementById('consentAcceptBtn');
+      if (btn) btn.disabled = true;
+      try {
+        if (!memberState) await refreshMemberState();
+        await apiPost('/api/members/bind', {
+          consent_version: memberState ? memberState.consent_required_version : '',
+          display_name: window.currentLineDisplayName || ''
+        });
+        if (memberState) memberState.consented = true;
+        closeLbModal('consentModal');
+        const next = pendingAfterConsent;
+        pendingAfterConsent = null;
+        if (next) next();
+      } catch (err) {
+        alert(`同意紀錄暫時無法送出，請稍後再試（${err.message}）。`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function declineConsent() {
+      pendingAfterConsent = null;
+      closeLbModal('consentModal');
+    }
+
     // 參拜小知識跑馬燈庫 (Game loading Tips 風格)
     const TEMPLE_TIPS = [
       "【如何報家門】心念姓名、農曆生辰與現居地址，神明才能精準為您解惑。",
@@ -5377,9 +5497,11 @@
         if (liff.isLoggedIn()) {
           const profile = await liff.getProfile();
           window.currentLineUserId = profile.userId;
+          window.currentLineDisplayName = profile.displayName;
           document.getElementById('userGreeting').innerText = `信士 ${profile.displayName}，請靜心祈願`;
           const profileNameElem = document.getElementById('lbUserProfileName');
           if (profileNameElem) profileNameElem.innerText = `信士 ${profile.displayName}`;
+          refreshMemberState();
         } else {
           document.getElementById('userGreeting').innerText = "信士 請靜心向福運神尊祈願";
         }
@@ -7835,11 +7957,40 @@
       if (labelElem) labelElem.innerText = `${title} ($${price})`;
     }
 
+    // 點燈登記：只登記、不收款，資料寫入廟方試算表，繳費依廟方原有流程
     function submitLightingOrder() {
-      const name = document.getElementById('lightPayerName')?.value || '王信士';
-      const birth = document.getElementById('lightPayerBirth')?.value || '吉月吉日';
-      const addr = document.getElementById('lightPayerAddr')?.value || '台中市中區成功路';
-      const wish = document.getElementById('lightPayerWish')?.value || '闔家身體安康，萬事逢春吉祥';
+      if (!requireLineLogin()) return;
+      runAfterConsent(sendLightingRegistration);
+    }
+
+    async function sendLightingRegistration() {
+      const name = (document.getElementById('lightPayerName')?.value || '').trim();
+      const birth = (document.getElementById('lightPayerBirth')?.value || '').trim();
+      const addr = (document.getElementById('lightPayerAddr')?.value || '').trim();
+      const wish = (document.getElementById('lightPayerWish')?.value || '').trim();
+      if (!name || !birth || !addr) {
+        alert('請填寫姓名、農曆生辰與地址。');
+        return;
+      }
+
+      const btn = document.getElementById('lightSubmitBtn');
+      if (btn) { btn.disabled = true; btn.innerText = '登記送出中...'; }
+      let result;
+      try {
+        result = await apiPost('/api/lighting', {
+          light_type: currentSelectedLight.key, name, birth, address: addr, wish
+        });
+      } catch (err) {
+        if (err.status === 403) {
+          pendingAfterConsent = sendLightingRegistration;
+          openLbModal('consentModal');
+        } else {
+          alert(`登記暫時無法送出，請稍後再試，或洽廟方服務台（${err.message}）。`);
+        }
+        return;
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = '送出點燈登記'; }
+      }
 
       virtualRoomState.name = name;
       virtualRoomState.type = currentSelectedLight.title;
@@ -7854,7 +8005,7 @@
       document.getElementById('roomLightDays').innerText = virtualRoomState.days;
       document.getElementById('roomMeritCount').innerText = virtualRoomState.merit;
 
-      alert(`【示範流程】已為「${name}」顯示虛擬元辰燈畫面（${currentSelectedLight.title}）。\n\n本 App 為提案原型，尚未串接 LINE Pay，未實際付款，文疏也不會送至宮廟。`);
+      alert(`已收到「${name}」的${currentSelectedLight.title}登記。\n登記編號：${result.registration_no}\n\n廟方確認後，請至廟方服務台或依廟方指示完成繳費；本頁不收取任何款項。`);
       switchLightingTab('room');
     }
 
@@ -8995,6 +9146,13 @@
         return;
       }
 
+      // 啟動資格綁定 LINE 帳號，換手機也能接續；同意個資告知後才會存入廟方紀錄
+      if (!requireLineLogin()) return;
+      if (memberState && memberState.storage && !memberState.consented) {
+        runAfterConsent(submitQuestSerial);
+        return;
+      }
+
       try {
         if (submitBtn) submitBtn.disabled = true;
         if (msg) {
@@ -9002,13 +9160,10 @@
           msg.style.color = '#8C5B32';
           msg.style.display = 'block';
         }
-        const response = await fetch(`${BACKEND_API_BASE}/api/quest/activate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ code: val })
-        });
-        if (!response.ok) {
-          throw new Error(response.status === 503 ? '啟動服務尚未設定' : '啟動碼無效');
+        try {
+          await apiPost('/api/quest/activate', { code: val });
+        } catch (err) {
+          throw new Error(err.status === 503 ? '啟動服務尚未設定' : '啟動碼無效');
         }
         localStorage.setItem('wanchun_quest_active', 'true');
         if (msg) {
@@ -9283,7 +9438,9 @@
               body: JSON.stringify({
                 ...(idToken ? { id_token: idToken } : {}),
                 user_id: userId,
-                text: msgText
+                text: msgText,
+                lot_no: String(currentLot.id),
+                lot_name: currentLot.name
               }),
               signal: controller.signal
             });
