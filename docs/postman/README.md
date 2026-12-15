@@ -32,3 +32,26 @@ python docs/postman/practice_server.py backend 8012  # 另開一個終端機
 5. 也可以用 **Runner** 一次跑完整個集合，比較兩邊有幾個測試失敗。
 
 預期結果見 [MANUAL_TEST_CHECKLIST.md](../MANUAL_TEST_CHECKLIST.md) 第 8 節。
+
+## 重新測試用的練習伺服器（8013）
+
+`practice-retest`（`http://localhost:8013`）除了上面的功能，另外提供：
+
+| 網址 | 用途 |
+|---|---|
+| `POST /practice/reset` | 重設資料、頻率限制計數、AI 狀態 |
+| `GET /practice/sheet` | 看點燈登記、操作紀錄、推播紀錄、回覆紀錄、AI 呼叫紀錄、求籤紀錄、設定 |
+| `POST /practice/ai` | `{"mode": "down"}` 模擬 AI 模型全部掛掉，`{"mode": "ok"}` 恢復 |
+| `POST /practice/line-event` | 代替 LINE 送一則聊天訊息進真正的 `/webhook`，回傳 Bot 的反應 |
+
+`/practice/line-event` 的內容：
+
+```json
+{ "chat": "group", "speaker": "admin", "type": "text", "text": "設為委員群組" }
+```
+
+- `chat`：`user`（一對一）、`group`（群組）、`room`（多人聊天室）
+- `speaker`：`user`（信眾）、`guest`（未同意個資的信眾）、`staff`（服務台）、`admin`（管理員）
+- `type`：`text`、`image`、`join`（Bot 被邀進群組）
+
+假身分：`token-user`（已同意個資告知的信眾）、`token-guest`（尚未同意）、`token-staff`、`token-admin`。
