@@ -1,5 +1,7 @@
 # LINEBYE 智慧宮廟文化生活圈
 
+[![tests](https://github.com/jerry910127/smart-temple-liff/actions/workflows/tests.yml/badge.svg)](https://github.com/jerry910127/smart-temple-liff/actions/workflows/tests.yml)
+
 以台中萬春宮為核心的 LINE LIFF / MINI App 原型（2026 LINE AI 創新創業競賽 冠軍、特獎；目前與萬春宮口頭洽談合作中，尚未簽約），整合宮廟文化導覽、線上靈籤、AI 解籤、正念念珠、祈安點燈及《藍興之謎：尋找遺失的寶物》六關實境尋寶。
 
 目前版本：`v3.8.1`（神祕探索介面＋免費試玩序章，本機原型）
@@ -84,7 +86,7 @@ Render：FastAPI 後端
 - `LINE_CHANNEL_SECRET`
 - `LINE_CHANNEL_ACCESS_TOKEN`
 - `NVIDIA_API_KEY`
-- `NVIDIA_MODEL`
+- `NVIDIA_MODEL`：Gemini 失敗時的備援模型，預設 `qwen/qwen4-35b-a3b`（文字與看圖共用）。舊的 `meta/llama-3.2-11b-vision-instruct` 已下架，若 Render 上還設定這個值請刪除或更新。
 - `LINE_LOGIN_CHANNEL_IDS`：允許驗證的 LINE Login / MINI App Channel ID。
 - `ALLOWED_ORIGINS`：允許呼叫後端的前端來源，以逗號分隔。
 - `ADMIN_LOG_TOKEN`：讀取 `/logs` 時使用的 `X-Admin-Token`。
@@ -200,6 +202,19 @@ uvicorn app:app --reload --port 8000
 ```
 
 若前端要從 `http://127.0.0.1:8765` 呼叫本機或正式後端，需暫時把該來源加入 `ALLOWED_ORIGINS`。LINE LIFF 與 Google Maps 仍會依各平台控制台的 Endpoint URL／HTTP referrer 限制判斷。
+
+## 測試
+
+完整的測試計畫、案例編號與使用的測試技術見 [docs/TEST_PLAN.md](docs/TEST_PLAN.md)，測試過程中抓到並修正的問題見 [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md)。
+
+| 種類 | 指令（在 `backend/` 底下） | 需要密鑰 | 自動執行 |
+|---|---|---|---|
+| 單元與 API 測試（137 個） | `python -m pytest tests -v` | 不需要 | 每次 push |
+| 正式環境冒煙測試 | `BACKEND_URL=https://smart-temple-liff.onrender.com python -m pytest tests_live -v` | 不需要 | 每天一次 |
+| AI 標準題庫評測（28 題） | `python ai_eval/run_eval.py` | `GEMINI_API_KEY` 或 `NVIDIA_API_KEY` | 手動觸發 |
+| 前端頁面測試 | `node tests/staff-page.test.cjs` 等 | 不需要 | 每次 push |
+
+測試需要另外安裝 `pip install pytest httpx requests`。
 
 ## API
 
