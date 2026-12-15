@@ -1,0 +1,94 @@
+{
+  "info": {
+    "name": "LINEBYE BUG-1：點燈狀態跳關",
+    "description": "在本機練習用後端重現 BUG-1。修正前：baseUrl = http://localhost:8011；修正後：baseUrl = http://localhost:8012。依編號順序送出。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8011" },
+    { "key": "regNo", "value": "L20261215-TEST" }
+  ],
+  "item": [
+    {
+      "name": "0. 重設練習資料",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/practice/reset"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('重設成功', () => pm.response.to.have.status(200));"
+      ] } }]
+    },
+    {
+      "name": "1. 查看試算表（操作前）",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/practice/sheet"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const row = pm.response.json()['點燈登記'].find(r => r['登記編號'] === pm.collectionVariables.get('regNo'));",
+        "pm.test('登記目前是「待確認」', () => pm.expect(row['處理狀態']).to.eql('待確認'));",
+        "pm.test('還沒有任何推播', () => pm.expect(pm.response.json()['推播紀錄']).to.have.length(0));"
+      ] } }]
+    },
+    {
+      "name": "2. 跳關：待確認 → 已安燈（應被拒絕）",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/staff/lighting/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_token\": \"token-staff\",\n  \"registration_no\": \"{{regNo}}\",\n  \"new_status\": \"已安燈\"\n}"
+        }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('沒收款不能直接安燈：應回 409', () => pm.response.to.have.status(409));"
+      ] } }]
+    },
+    {
+      "name": "3. 查看試算表（操作後）",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/practice/sheet"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "const body = pm.response.json();",
+        "const row = body['點燈登記'].find(r => r['登記編號'] === pm.collectionVariables.get('regNo'));",
+        "pm.test('狀態應該還是「待確認」', () => pm.expect(row['處理狀態']).to.eql('待確認'));",
+        "pm.test('不應該留下操作紀錄', () => pm.expect(body['操作紀錄']).to.have.length(0));",
+        "pm.test('信眾不應收到「已安奉完成」', () => pm.expect(body['推播紀錄']).to.have.length(0));"
+      ] } }]
+    },
+    {
+      "name": "4. 正常流程：待確認 → 已收款",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/staff/lighting/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_token\": \"token-staff\",\n  \"registration_no\": \"{{regNo}}\",\n  \"new_status\": \"已收款\"\n}"
+        }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('先收款是合法的：應回 200', () => pm.response.to.have.status(200));"
+      ] } }]
+    },
+    {
+      "name": "5. 正常流程：已收款 → 已安燈",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/staff/lighting/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id_token\": \"token-staff\",\n  \"registration_no\": \"{{regNo}}\",\n  \"new_status\": \"已安燈\"\n}"
+        }
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('收款後安燈是合法的：應回 200', () => pm.response.to.have.status(200));"
+      ] } }]
+    }
+  ]
+}
