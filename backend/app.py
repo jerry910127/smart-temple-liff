@@ -36,6 +36,7 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 import sheets
+import toss_sessions
 
 load_dotenv()
 
@@ -97,6 +98,9 @@ LINE_LOGIN_CHANNEL_IDS = [
     if value.strip()
 ]
 ADMIN_LOG_TOKEN = os.getenv("ADMIN_LOG_TOKEN", "").strip()
+# 宮廟平板 App 回報擲筊結果用的密鑰；未設定時停用實體擲筊
+TOSS_DEVICE_KEY = os.getenv("TOSS_DEVICE_KEY", "").strip()
+TOSS_PAGE_URL = os.getenv("TOSS_PAGE_URL", "https://liff.line.me/2011668576-3Qay1nBv/toss.html").strip()
 QUEST_ACCESS_CODE_HASHES = {
     value.strip().lower()
     for value in os.getenv("QUEST_ACCESS_CODE_HASHES", "").split(",")
@@ -1238,6 +1242,90 @@ def notify_member(user_id: str, text: str):
             )
     except Exception as error:
         log_event(f"推播通知給 [{user_id}] 失敗: {error}")
+
+
+# ---------- 實體擲筊：平板 App 開場次，信眾掃碼加入，結束時推播一則總結 ----------
+
+TOSS_ID_RE = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+
+
+def require_toss_device(x_device_key):
+    """擲筊結果只接受持有密鑰的平板，避免有人直接呼叫 API 假造聖杯。"""
+    if not TOSS_DEVICE_KEY:
+        raise HTTPException(status_code=503, detail="Toss device is not configured")
+    if not x_device_key or not hmac.compare_digest(x_device_key.encode(), TOSS_DEVICE_KEY.encode()):
+        raise HTTPException(status_code=401, detail="Unauthorized device")
+
+
+def toss_call(fn, *args):
+    try:
+        return fn(*args)
+    except toss_sessions.TossError as error:
+        raise HTTPException(status_code=error.status, detail=str(error))
+
+
+@app.post("/api/toss/session")
+def api_toss_session(x_device_key: str = Header(None)):
+    require_toss_device(x_device_key)
+    session = toss_call(toss_sessions.create)
+    return {
+        "status": "success",
+        "session_id": session["session_id"],
+        "join_url": f"{TOSS_PAGE_URL}?s={session['code']}",
+        "expires_in": toss_sessions.WAIT_SECONDS,
+    }
+
+
+@app.post("/api/toss/state")
+async def api_toss_state(request: Request, x_device_key: str = Header(None)):
+    """平板查詢信眾是否已掃碼加入。"""
+    require_toss_device(x_device_key)
+    data = await read_json(request)
+    return {"status": "success", **toss_call(toss_sessions.view_for_device, data.get("session_id"))}
+
+
+@app.post("/api/toss/result")
+async def api_toss_result(request: Request, x_device_key: str = Header(None)):
+    require_toss_device(x_device_key)
+    data = await read_json(request)
+    toss_id, result = data.get("toss_id"), data.get("result")
+    if not isinstance(toss_id, str) or not TOSS_ID_RE.fullmatch(toss_id):
+        raise HTTPException(status_code=400, detail="Invalid toss_id")
+    if not isinstance(result, str) or result not in toss_sessions.RESULTS:
+        raise HTTPException(status_code=400, detail="Invalid result")
+    view = toss_call(toss_sessions.add_result, data.get("session_id"), toss_id, result, data.get("simulated") is True)
+    return {"status": "success", **view}
+
+
+@app.post("/api/toss/end")
+async def api_toss_end(request: Request, background_tasks: BackgroundTasks, x_device_key: str = Header(None)):
+    """結束場次並推播一則總結。每場只推一則，節省官方帳號的推播額度。"""
+    require_toss_device(x_device_key)
+    data = await read_json(request)
+    user_id, tosses = toss_call(toss_sessions.end, data.get("session_id"))
+    queued = bool(user_id and tosses)
+    if queued:
+        background_tasks.add_task(notify_member, user_id, toss_sessions.summary_text(tosses))
+    return {"status": "success", "notice_queued": queued}
+
+
+@app.post("/api/toss/join")
+async def api_toss_join(request: Request):
+    """信眾掃碼後加入場次；身分只採信 LINE 驗證過的 ID token。"""
+    data = await read_json(request)
+    user_id = await run_in_threadpool(verify_line_id_token, data.get("id_token"))
+    enforce_rate_limit(f"toss-join:{user_id}", limit=10)
+    return {"status": "success", **toss_call(toss_sessions.join, data.get("code"), user_id)}
+
+
+@app.post("/api/toss/watch")
+async def api_toss_watch(request: Request):
+    """信眾頁面輪詢自己場次的即時結果；watch_token 在加入場次時取得。"""
+    data = await read_json(request)
+    token = data.get("watch_token")
+    view = toss_call(toss_sessions.view_for_user, token)
+    enforce_rate_limit(f"toss-watch:{token}", limit=60)
+    return {"status": "success", **view}
 
 
 def sheet_result(result):

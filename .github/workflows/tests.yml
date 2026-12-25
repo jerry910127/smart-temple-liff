@@ -57,6 +57,7 @@ jobs:
         with:
           node-version: "22"
       - run: node tests/staff-page.test.cjs
+      - run: node tests/toss-page.test.cjs
       - run: node tests/quest-mystery.test.cjs
       - run: node tests/fortune-walk.test.cjs
 
