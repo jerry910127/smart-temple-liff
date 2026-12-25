@@ -41,6 +41,10 @@ SEED_ROWS = {
 }
 
 LIGHTING_STATUSES = ["待確認", "已收款", "已安燈"]
+# 點燈只能一步一步往前；往回改只能透過「復原」（undo_audit），而且會留下紀錄
+LIGHTING_NEXT = {"待確認": "已收款", "已收款": "已安燈"}
+# 同一人、同一份內容在這段時間內重送，視為連按兩次，回傳原本的登記編號
+DUPLICATE_WINDOW = timedelta(minutes=10)
 
 _lock = threading.Lock()
 _spreadsheet = None
@@ -214,10 +218,22 @@ def set_friend_status(user_id: str, status: str):
 # ---------- 點燈 ----------
 
 def append_lighting(user_id: str, form: dict):
-    """寫入一筆點燈登記，回傳登記編號；停用或失敗回傳 None。"""
+    """寫入一筆點燈登記，回傳 (登記編號, 是否新建立)；停用或失敗回傳 None。
+
+    同一人在 DUPLICATE_WINDOW 內送出完全相同、仍待確認的登記（例如網路慢時連按兩次），
+    不會新增第二筆，而是回傳原本的登記編號。整段在 _safe 的鎖裡執行，同時送出也只會有一筆。
+    """
+    key = (user_id, form["light_type"], form["name"], form["birth"], form["address"])
+
     def run():
         ws = _worksheet("lighting")
         now = datetime.now(TAIPEI)
+        for row in ws.get_all_values()[1:]:
+            registered_at = _parse_time(_cell(row, 1))
+            if (tuple(_cell(row, i) for i in (2, 3, 4, 5, 6)) == key
+                    and (_cell(row, 8) or "待確認") == "待確認"
+                    and registered_at and now - registered_at < DUPLICATE_WINDOW):
+                return _cell(row, 0), False
         reg_no = f"L{now:%Y%m%d}-{secrets.token_hex(2).upper()}"
         ws.append_row(
             [
@@ -234,7 +250,7 @@ def append_lighting(user_id: str, form: dict):
             ],
             value_input_option="RAW",
         )
-        return reg_no
+        return reg_no, True
 
     return _safe("寫入點燈登記", run, retry=False)
 
@@ -421,6 +437,8 @@ def set_lighting_status(reg_no: str, new_status: str, staff: dict) -> dict:
         old = _cell(row, 8) or "待確認"
         if old == new_status:
             raise SheetUserError(f"這筆已經是「{new_status}」")
+        if LIGHTING_NEXT.get(old) != new_status:
+            raise SheetUserError(f"「{old}」不能直接改成「{new_status}」")
         now = now_text()
         _update_cells(ws, row_number, {
             8: new_status,

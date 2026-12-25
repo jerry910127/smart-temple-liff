@@ -36,9 +36,9 @@ def staff_book(book, monkeypatch):
     return book
 
 
-def register(client, token="token-user"):
+def register(client, token="token-user", **changes):
     bind(client, token)
-    response = client.post("/api/lighting", json={"id_token": token, **LIGHT_FORM})
+    response = client.post("/api/lighting", json={"id_token": token, **LIGHT_FORM, **changes})
     assert response.status_code == 200
     return response.json()["registration_no"]
 
@@ -113,7 +113,7 @@ def test_undo_restores_status_once_and_only_for_owner_or_admin(staff_book, clien
 
 def test_list_and_print_filter_by_status_and_type(staff_book, client):
     first = register(client)
-    register(client)
+    register(client, name="王小華")  # 內容相同會被當成連按兩次，所以用不同姓名
     staff_post(client, "/api/staff/lighting/status", registration_no=first, new_status="已收款")
     pending = staff_post(client, "/api/staff/lighting", status="待確認").json()["items"]
     assert len(pending) == 1 and pending[0]["registration_no"] != first

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>萬春宮 擲筊結果</title>
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root { --ink: #2A1513; --muted: #6B5A50; --paper: #F7F1E6; --card: #FFFCF5; --line: #E3D5BD; --red: #A62824; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Microsoft JhengHei", "Noto Sans TC", sans-serif; font-size: 18px; line-height: 1.5; }
+    main { max-width: 480px; margin: 0 auto; padding: 24px 20px; }
+    h1 { font-size: 20px; margin: 0 0 16px; }
+    #latest { background: var(--card); border: 1px solid var(--line); border-radius: 12px; text-align: center; padding: 40px 16px; }
+    #latest.sheng { background: var(--red); border-color: var(--red); color: #FFF; }
+    #result { font-size: 56px; font-weight: 700; line-height: 1.2; margin: 0; }
+    #hint { margin: 8px 0 0; }
+    ol { list-style: none; padding: 0; margin: 24px 0; }
+    li { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .note { color: var(--muted); font-size: 16px; }
+    button { font: inherit; width: 100%; padding: 14px; border: 0; border-radius: 12px; background: var(--red); color: #FFF; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>萬春宮 擲筊</h1>
+    <div id="latest" aria-live="polite">
+      <p id="result">連線中</p>
+      <p id="hint">正在確認您的 LINE 身分</p>
+    </div>
+    <ol id="list"></ol>
+    <p id="note" class="note">結束後會用 LINE 傳一則總結給您。需要先加萬春宮官方帳號為好友才收得到。</p>
+    <button id="retry" hidden>重試</button>
+  </main>
+
+  <script>
+    const DEMO_LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
+    const params = new URLSearchParams(location.search);
+    // 只有在本機開啟時才能用 ?api= 指定測試後端，正式網址一律連正式後端
+    const BACKEND_API_BASE = (DEMO_LOCAL && params.get('api')) || "https://smart-temple-liff.onrender.com";
+    const MINI_APP_IDS = {
+      dev: "2011672732-8VId10cb", review: "2011672733-59eN6KAB",
+      published: "2011672734-RX4TBGQf", legacy: "2011668576-3Qay1nBv"
+    };
+    const POLL_MS = 2000;
+    let watchToken = null;
+    let pollTimer = null;
+
+    const $ = id => document.getElementById(id);
+
+    function resolveCurrentLiffId() {
+      const href = location.href;
+      return [MINI_APP_IDS.published, MINI_APP_IDS.review, MINI_APP_IDS.dev].find(id => href.includes(id)) || MINI_APP_IDS.legacy;
+    }
+
+    async function apiPost(path, body) {
+      const response = await fetch(`${BACKEND_API_BASE}${path}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      let data = {};
+      try { data = await response.json(); } catch (e) {}
+      if (!response.ok) {
+        const error = new Error(typeof data.detail === 'string' ? data.detail : `連線錯誤（${response.status}）`);
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    }
+
+    // 由狀態算出畫面文字，方便單獨測試
+    function describe(view) {
+      const last = view.tosses[view.tosses.length - 1];
+      const ended = view.session_status === 'ended';
+      if (!last) {
+        return ended ? { title: '已結束', hint: '這次沒有擲筊紀錄', sheng: false }
+                     : { title: '請擲筊', hint: '結果會顯示在這裡', sheng: false };
+      }
+      const streak = view.sheng_streak >= 2 ? `連續 ${view.sheng_streak} 個聖杯` : `第 ${view.tosses.length} 次`;
+      return { title: last.label, hint: ended ? `${streak}，本次擲筊已結束` : streak, sheng: last.result === 'sheng' };
+    }
+
+    function render(view) {
+      const { title, hint, sheng } = describe(view);
+      $('result').textContent = title;
+      $('hint').textContent = hint;
+      $('latest').classList.toggle('sheng', sheng);
+      $('list').replaceChildren(...view.tosses.map((toss, i) => {
+        const li = document.createElement('li');
+        const no = document.createElement('span');
+        const label = document.createElement('strong');
+        no.textContent = `第 ${i + 1} 次`;
+        label.textContent = toss.label + (toss.simulated ? '（測試）' : '');
+        li.append(no, label);
+        return li;
+      }).reverse());
+    }
+
+    function showError(error) {
+      $('result').textContent = '無法連線';
+      $('hint').textContent = error.message || '請稍後再試';
+      $('latest').classList.remove('sheng');
+      $('retry').hidden = false;
+    }
+
+    async function poll() {
+      clearTimeout(pollTimer);
+      if (document.hidden) return;  // 畫面切走時停止查詢，回來再繼續
+      try {
+        const view = await apiPost('/api/toss/watch', { watch_token: watchToken });
+        render(view);
+        if (view.session_status === 'ended') return;
+      } catch (error) {
+        if (error.status === 404) { $('hint').textContent = error.message; return; }
+        // 短暫斷線或限流：保留目前畫面，下一輪再試
+      }
+      pollTimer = setTimeout(poll, POLL_MS);
+    }
+
+    async function start() {
+      $('retry').hidden = true;
+      $('result').textContent = '連線中';
+      $('hint').textContent = '第一次開啟可能需要等約一分鐘';
+      try {
+        await liff.init({ liffId: resolveCurrentLiffId() });
+        // liff.init 會還原 LIFF 網址的參數，所以要在它之後才讀取
+        const code = new URLSearchParams(location.search).get('s');
+        if (!code) throw new Error('請用 LINE 掃描廟方平板上的 QR Code');
+        if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+        const view = await apiPost('/api/toss/join', { id_token: liff.getIDToken(), code });
+        watchToken = view.watch_token;
+        render(view);
+        poll();
+      } catch (error) {
+        // ID token 過期時重新登入一次即可，避免一直停在錯誤畫面
+        if (error.status === 401 && !sessionStorage.getItem('toss_relogin')) {
+          sessionStorage.setItem('toss_relogin', '1');
+          liff.logout();
+          liff.login({ redirectUri: location.href });
+          return;
+        }
+        showError(error);
+      }
+    }
+
+    $('retry').onclick = start;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && watchToken) poll(); });
+    start();
+  </script>
+</body>
+</html>

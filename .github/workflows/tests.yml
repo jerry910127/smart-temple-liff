@@ -1,0 +1,106 @@
+# 自動測試：每次 push 與 pull request 跑單元與 API 測試；正式環境冒煙測試每天跑一次；
+# AI 評測耗費模型額度，只在手動觸發時執行。
+#
+# AI 評測需要在 Settings → Secrets and variables → Actions 設定 GEMINI_API_KEY（或 NVIDIA_API_KEY）。
+name: tests
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 1 * * *"   # 每天台灣時間 09:00 跑正式環境冒煙測試
+  workflow_dispatch:
+    inputs:
+      ai_eval:
+        description: "執行 AI 標準題庫評測（會呼叫模型）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  BACKEND_URL: https://smart-temple-liff.onrender.com
+
+jobs:
+  backend:
+    name: 後端單元與 API 測試
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt pytest httpx requests
+      - run: python -m pytest tests -v --junitxml=test-results.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-results
+          path: backend/test-results.xml
+
+  frontend:
+    name: 前端頁面測試
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node tests/staff-page.test.cjs
+      - run: node tests/toss-page.test.cjs
+      - run: node tests/quest-mystery.test.cjs
+      - run: node tests/fortune-walk.test.cjs
+
+  live-smoke:
+    name: 正式環境冒煙測試
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest requests
+      - run: python -m pytest tests_live -v -s
+
+  ai-eval:
+    name: AI 標準題庫評測
+    if: github.event_name == 'workflow_dispatch' && inputs.ai_eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
+      - run: python ai_eval/run_eval.py
+      - if: always()
+        run: cat ai_eval/reports/latest.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-eval-report
+          path: backend/ai_eval/reports/

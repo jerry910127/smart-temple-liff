@@ -32,5 +32,9 @@ services:
         sync: false
       - key: CONSENT_VERSION
         value: 2026-12-v1
+      - key: TOSS_DEVICE_KEY
+        generateValue: true
+      - key: TOSS_PAGE_URL
+        value: https://liff.line.me/2011668576-3Qay1nBv/toss.html
       - key: STAFF_PAGE_URL
         value: https://liff.line.me/2011668576-3Qay1nBv/staff.html

@@ -1,5 +1,7 @@
 # LINEBYE 智慧宮廟文化生活圈
 
+[![tests](https://github.com/jerry910127/smart-temple-liff/actions/workflows/tests.yml/badge.svg)](https://github.com/jerry910127/smart-temple-liff/actions/workflows/tests.yml)
+
 以台中萬春宮為核心的 LINE LIFF / MINI App 原型（2026 LINE AI 創新創業競賽 冠軍、特獎；目前與萬春宮口頭洽談合作中，尚未簽約），整合宮廟文化導覽、線上靈籤、AI 解籤、正念念珠、祈安點燈及《藍興之謎：尋找遺失的寶物》六關實境尋寶。
 
 目前版本：`v3.8.1`（神祕探索介面＋免費試玩序章，本機原型）
@@ -84,13 +86,15 @@ Render：FastAPI 後端
 - `LINE_CHANNEL_SECRET`
 - `LINE_CHANNEL_ACCESS_TOKEN`
 - `NVIDIA_API_KEY`
-- `NVIDIA_MODEL`
+- `NVIDIA_MODEL`：Gemini 失敗時的備援模型，預設 `qwen/qwen4-35b-a3b`（文字與看圖共用）。舊的 `meta/llama-3.2-11b-vision-instruct` 已下架，若 Render 上還設定這個值請刪除或更新。
 - `LINE_LOGIN_CHANNEL_IDS`：允許驗證的 LINE Login / MINI App Channel ID。
 - `ALLOWED_ORIGINS`：允許呼叫後端的前端來源，以逗號分隔。
 - `ADMIN_LOG_TOKEN`：讀取 `/logs` 時使用的 `X-Admin-Token`。
 - `QUEST_ACCESS_CODE_HASHES`：有效啟動碼的 SHA-256 雜湊，以逗號分隔。
 - `GOOGLE_SERVICE_ACCOUNT_JSON`：服務帳號 JSON 金鑰的 base64 編碼（見下方「信眾資料」）。
 - `TEMPLE_SHEET_ID`：廟方試算表的 ID。
+- `TOSS_DEVICE_KEY`：宮廟平板 App 的密鑰；未設定時停用實體擲筊。
+- `TOSS_PAGE_URL`：信眾掃碼後開啟的擲筊結果頁。
 - `CONSENT_VERSION`：個資告知版本。告知文字修改時一併更新，信眾會被要求重新同意。
 
 產生啟動碼雜湊範例：
@@ -173,6 +177,19 @@ python -c "import hashlib; print(hashlib.sha256(b'YOUR-CODE').hexdigest())"
 
 **推播額度**：LINE 官方帳號免費方案每月約 200 則推播。每筆點燈最多 3 則（登記、收款、安燈），推到群組的週報按群組人數計算。量大時請在「設定」關閉部分通知，或升級方案。
 
+## 實體擲筊
+
+`兩顆智慧筊杯 ──藍牙──> 宮廟平板 App ──> 後端 ──> 信眾的 LINE`
+
+1. 工作人員在 App 按「產生 QR Code」，信眾用 LINE 掃描後開啟 `toss.html`。
+2. 每次擲筊的結果會即時顯示在信眾手機；「請重擲」不上傳。
+3. 按「結束並傳送結果」，或閒置 3 分鐘後，推播一則總結。每場最多用掉 1 則推播額度。
+
+- 一個 QR Code 只能一個人使用，5 分鐘內沒人掃就失效；信眾加入後場次最長 30 分鐘。
+- 含模擬筊杯的結果會標示「測試」。
+- 場次只放在記憶體，不寫入試算表；後端重新啟動時進行中的場次會消失，需重新掃碼。
+- 後端只能跑一個程序（目前的 `render.yaml` 就是），多程序時場次不會共用。
+
 後端測試（不連 LINE、不連 Google）：
 
 ```powershell
@@ -201,6 +218,19 @@ uvicorn app:app --reload --port 8000
 
 若前端要從 `http://127.0.0.1:8765` 呼叫本機或正式後端，需暫時把該來源加入 `ALLOWED_ORIGINS`。LINE LIFF 與 Google Maps 仍會依各平台控制台的 Endpoint URL／HTTP referrer 限制判斷。
 
+## 測試
+
+完整的測試計畫、案例編號與使用的測試技術見 [docs/TEST_PLAN.md](docs/TEST_PLAN.md)，測試過程中抓到並修正的問題見 [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md)。
+
+| 種類 | 指令（在 `backend/` 底下） | 需要密鑰 | 自動執行 |
+|---|---|---|---|
+| 單元與 API 測試（150 個） | `python -m pytest tests -v` | 不需要 | 每次 push |
+| 正式環境冒煙測試 | `BACKEND_URL=https://smart-temple-liff.onrender.com python -m pytest tests_live -v` | 不需要 | 每天一次 |
+| AI 標準題庫評測（28 題） | `python ai_eval/run_eval.py` | `GEMINI_API_KEY` 或 `NVIDIA_API_KEY` | 手動觸發 |
+| 前端頁面測試 | `node tests/staff-page.test.cjs` 等 | 不需要 | 每次 push |
+
+測試需要另外安裝 `pip install pytest httpx requests`。
+
 ## API
 
 - `POST /webhook`：LINE 簽章驗證後處理訊息與 FollowEvent。
@@ -212,6 +242,8 @@ uvicorn app:app --reload --port 8000
 - `POST /api/members/bind`：信眾同意個資告知後綁定 LINE 帳號。
 - `POST /api/lighting`：點燈登記，需已同意告知；回傳登記編號。
 - `POST /api/staff/me`、`/api/staff/lighting`、`/api/staff/lighting/status`、`/api/staff/undo`、`/api/staff/redeem`、`/api/staff/print`：廟務工作頁使用；驗證 LIFF ID token 後須在「工作人員」名單且啟用。
+- `POST /api/toss/session`、`/api/toss/state`、`/api/toss/result`、`/api/toss/end`：宮廟平板 App 使用，需 `X-Device-Key`；開場次、查詢是否有人加入、回報結果、結束並推播總結。
+- `POST /api/toss/join`、`/api/toss/watch`：擲筊結果頁使用；驗證 LIFF ID token 後加入場次，再以場次專屬的 `watch_token` 查詢即時結果。
 - `POST /api/admin/weekly-report`：需 `X-Admin-Token`；推送委員週報（`dry_run` 只回傳內容）。
 - `GET /logs`、`GET /api/diagnostic`：需 `X-Admin-Token`；未設定管理密鑰時回傳 404。
 - `GET /`：健康檢查與版本資訊。
